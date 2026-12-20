@@ -1,5 +1,5 @@
 // The embroidered garden on the curtain: wisteria and hydrangeas sew themselves in, sway in a
-// draught, drop a floret now and then; a butterfly visits the flowers; and a gold thread stitches
+// draught, drop a floret now and then; a butterfly visits the flowers; and a blue thread stitches
 // three constellations into the dark cloth: the Northern Crown (the bride's wedding wreath in the
 // old myth), the Swan and the Lyre.
 (() => {
@@ -236,9 +236,8 @@
       c.restore();
     }
   }
-  // The curtain's trim and lettering are pale blue like the hydrangeas; ?curtain=gold keeps the old gold.
-  const gilt = document.documentElement.classList.contains('gold-curtain');
-  function sparkle(x, y, size, alpha, tint = gilt ? '255,240,210' : '220,232,255') {
+  // The curtain's trim and lettering are pale blue like the hydrangeas.
+  function sparkle(x, y, size, alpha, tint = '220,232,255') {
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.translate(x, y);
@@ -381,7 +380,7 @@
     c.restore();
   }
 
-  // ---------- gold-thread constellations ----------
+  // ---------- blue-thread constellations ----------
   const SKY = {
     // Corona Borealis, a wreath of seven stars; Gemma, the brightest, is the bride's jewel
     crown: {
@@ -421,8 +420,8 @@
     }
     return list;
   }
-  const GOLD = gilt ? 'rgba(222,184,124,0.82)' : 'rgba(158,188,238,0.85)',
-    GOLD_HI = gilt ? 'rgba(255,236,196,0.55)' : 'rgba(226,236,255,0.6)';
+  const THREAD = 'rgba(158,188,238,0.85)',
+    THREAD_HI = 'rgba(226,236,255,0.6)';
   function drawSky(time, part) {
     const fade = 1 - ease(part / 0.45);
     if (fade <= 0) return;
@@ -442,13 +441,13 @@
           y = s.a[1] + (s.b[1] - s.a[1]) * k;
         c.setLineDash([4.6, 2.8]);
         c.lineWidth = 1.25;
-        c.strokeStyle = GOLD;
+        c.strokeStyle = THREAD;
         c.beginPath();
         c.moveTo(s.a[0], s.a[1]);
         c.lineTo(x, y);
         c.stroke();
         c.lineWidth = 0.55;
-        c.strokeStyle = GOLD_HI;
+        c.strokeStyle = THREAD_HI;
         c.stroke();
         c.setLineDash([]);
         if (!sky.lit.has(s.ia)) sky.lit.set(s.ia, time);
@@ -463,9 +462,9 @@
         const tw = still ? 1 : 0.8 + 0.2 * Math.sin(time * (1.3 + i * 0.37) + i * 2.1);
         const r = (1.1 + m * 0.75) * pop;
         const knot = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
-        knot.addColorStop(0, gilt ? '#fff6dc' : '#f4f8ff');
-        knot.addColorStop(0.45, gilt ? '#e9c88e' : '#a9c3ee');
-        knot.addColorStop(1, gilt ? '#8a6534' : '#46618f');
+        knot.addColorStop(0, '#f4f8ff');
+        knot.addColorStop(0.45, '#a9c3ee');
+        knot.addColorStop(1, '#46618f');
         c.fillStyle = knot;
         c.beginPath();
         c.arc(x, y, r, 0, tau);
@@ -554,7 +553,7 @@
     g.scale(ratio, ratio);
     g.font = font;
     const base = size * 1.1;
-    const fill = gilt ? '#f6e6cf' : '#dfe9fb';
+    const fill = '#dfe9fb';
     // a soft shadow lifts the letters off the curtain
     for (const pass of [0, 1]) {
       g.save();
@@ -589,13 +588,13 @@
     const edge = name.pad + (name.w - name.pad * 2) * k;
     ink.drawImage(name.art, 0, 0, edge * ratio + 2, named.height, 0, 0, edge * ratio + 2, named.height);
     ink.setTransform(ratio, 0, 0, ratio, 0, 0);
-    // a sheen runs along the gold now and then
+    // a sheen runs along the letters now and then
     if (k >= 1 && !still) {
       const sweep = ((time - name.start - name.length) % 6) / 1.4;
       if (sweep < 1) {
         const x = -name.w * 0.3 + sweep * name.w * 1.6;
         const band = ink.createLinearGradient(x - 40, 0, x + 40, 0);
-        const sheen = gilt ? '255,250,236' : '244,248,255';
+        const sheen = '244,248,255';
         band.addColorStop(0, `rgba(${sheen},0)`);
         band.addColorStop(0.5, `rgba(${sheen},0.4)`);
         band.addColorStop(1, `rgba(${sheen},0)`);
@@ -611,7 +610,7 @@
       ink.save();
       ink.globalCompositeOperation = 'lighter';
       const glow = ink.createRadialGradient(edge, y, 0, edge, y, 9);
-      const halo = gilt ? '255,230,170' : '205,224,255';
+      const halo = '205,224,255';
       glow.addColorStop(0, `rgba(${halo},0.8)`);
       glow.addColorStop(1, `rgba(${halo},0)`);
       ink.fillStyle = glow;

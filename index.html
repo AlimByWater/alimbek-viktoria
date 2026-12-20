@@ -7,15 +7,11 @@
   <meta name="description" content="Алимбек и Виктория приглашают вас на свадьбу 17 января 2027 года во Владикавказе, в ресторан «Торне».">
   <title>Алимбек и Виктория · 17 января 2027</title>
   <link rel="icon" href="heart.svg">
-  <script>{const v=new URLSearchParams(location.search).get('v');if(v==='2'||v==='3')location.replace((v==='2'?'hoop.html':'sampler.html')+location.search+location.hash)}
+  <script>
 if (!location.hash) {
   document.documentElement.setAttribute('data-sealed', '');
   // the phone's bars take the colour of the curtain while it hangs
   document.querySelector('meta[name=theme-color]').content = '#4b0b17';
-  // ?bars=plain shows the curtain without the valance, to compare
-  if (new URLSearchParams(location.search).get('bars') === 'plain') document.documentElement.classList.add('plain-bars');
-  // ?curtain=gold brings back the warm gold lettering and trim on the curtain, to compare
-  if (new URLSearchParams(location.search).get('curtain') === 'gold') document.documentElement.classList.add('gold-curtain');
 }</script>
   <link rel="preload" href="fonts/cormorant-garamond-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,27 +50,14 @@ if (!location.hash) {
 <main>
 <section id="cover" class="night">
   <div class="sky" aria-hidden="true"></div>
-  <div class="land" aria-hidden="true"><canvas data-art="ridge" width="540" height="128"></canvas></div>
-  <div class="gardens" aria-hidden="true">
-    <canvas class="west" data-art="west" width="152" height="238"></canvas>
-    <canvas class="east" data-art="east" width="152" height="238"></canvas>
-  </div>
   <div class="ornament" aria-hidden="true"></div>
   <div class="light" aria-hidden="true"></div>
-  <button type="button" class="rewind" aria-label="Повторить первый стежок"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
   <header>
     <a class="monogram" href="#cover" aria-label="В начало"><span class="cap-a"><span class="ch">А</span><svg viewBox="0 -180 143 230" aria-hidden="true"><use href="#cap-a"/></svg></span><span>В</span></a>
     <nav aria-label="Разделы"><a href="#letter">Приглашение</a><a href="#place">Место и дата</a><a href="#rsvp">Ответить</a></nav>
     <button id="music" type="button" aria-pressed="true" aria-label="Выключить музыку"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Музыка</span></button>
   </header>
   <div class="hero">
-    <div class="pair" aria-hidden="true">
-      <canvas data-art="bird" width="86" height="70"></canvas>
-      <canvas data-art="bird" width="86" height="70"></canvas>
-      <svg viewBox="0 0 300 100">
-        <path class="silk" pathLength="400" d="M56 82 C82 103 107 65 114 41 C127 36 137 42 150 56 C159 67 183 49 170 37 C162 30 154 34 150 43 C146 34 138 30 130 37 C117 49 141 67 150 56 C163 42 173 36 186 41 C193 65 218 103 244 82"/>
-      </svg>
-    </div>
     <div class="kicker">Свадебное приглашение</div>
     <h1><span class="word"><span class="cap-a"><span class="ch">А</span><svg viewBox="0 -180 143 230" aria-hidden="true"><use href="#cap-a"/></svg></span>лимбек</span> <em>и</em> Виктория</h1>
     <div class="date"><i></i><time datetime="2027-01-17">17 января 2027</time><i></i></div>

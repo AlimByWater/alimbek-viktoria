@@ -198,46 +198,8 @@
 
   // Keep the setting separate from browser permission to start sound.
   const music = $('#music');
-  let audio,
-    master,
-    timer,
-    index = 0;
-  const chords = [
-    [50, 57, 62, 66, 69, 76],
-    [45, 52, 61, 64, 69, 73],
-    [47, 54, 59, 62, 66, 73],
-    [43, 50, 59, 62, 69, 71],
-    [40, 47, 59, 64, 67, 74],
-    [45, 52, 57, 61, 64, 71],
-    [50, 57, 62, 66, 69, 73],
-    [43, 50, 57, 62, 66, 69],
-  ];
-  const notes = [0, 2, 4, 3, 5, 4, 1, 3, 4, 2, 3, 1];
-  function bar() {
-    const chord = chords[index++ % chords.length];
-    notes.forEach((v, i) => {
-      const t = audio.currentTime + i * 0.43 + 0.04;
-      const hz = 440 * Math.pow(2, (chord[v] - 69) / 12);
-      const env = audio.createGain();
-      env.connect(master);
-      env.gain.setValueAtTime(0, t);
-      env.gain.linearRampToValueAtTime(i === 4 ? 0.085 : 0.053, t + 0.035);
-      env.gain.exponentialRampToValueAtTime(0.0001, t + 3.45);
-      for (const ratio of [1, 2.002]) {
-        const osc = audio.createOscillator(),
-          amp = audio.createGain();
-        osc.frequency.value = hz * ratio;
-        amp.gain.value = ratio === 1 ? 1 : 0.14;
-        osc.connect(amp);
-        amp.connect(env);
-        osc.start(t);
-        osc.stop(t + 3.5);
-      }
-    });
-    timer = setTimeout(bar, 5160);
-  }
 
-  // iPhone keeps Web Audio quiet when the ring switch is on silent. Asking for the media
+  // iPhone can keep page sound quiet when the ring switch is on silent. Asking for the media
   // channel (or, on older iOS, keeping a silent <audio> playing) lets the music through.
   let hush;
   function unmute() {
@@ -280,19 +242,15 @@
   // Our own ambient piece (music/ambient.*): slow pad chords in D major with sparse bells, made for
   // the invitation. Its gentle rise and the soft end of each loop are in the file itself, because
   // phones ignore volume set from the page. Ogg Opus where the browser plays it, MP3 elsewhere.
-  // ?music=synth brings back the tune above.
-  const probe = document.createElement('audio');
-  let song = new URLSearchParams(location.search).get('music') !== 'synth';
-  let deck = null,
-    fading = 0;
-  if (song) {
-    // start loading while the guest looks at the curtain, so the music is ready at the first tap
-    deck = new Audio((probe.canPlayType('audio/ogg; codecs=opus') ? 'music/ambient.ogg' : 'music/ambient.mp3') + '?v=1');
-    deck.loop = true;
-    deck.preload = 'auto';
-    deck.setAttribute('playsinline', '');
-    deck.addEventListener('error', fallback, { once: true });
-  }
+  // It starts loading while the guest looks at the curtain, so it is ready at the first tap.
+  const deck = new Audio(
+    (document.createElement('audio').canPlayType('audio/ogg; codecs=opus') ? 'music/ambient.ogg' : 'music/ambient.mp3') + '?v=1',
+  );
+  deck.loop = true;
+  deck.preload = 'auto';
+  deck.setAttribute('playsinline', '');
+  deck.addEventListener('error', unavailable, { once: true });
+  let fading = 0;
 
   // a short fade where the browser allows it (computers); on phones the music simply pauses
   function fadeTo(to, ms, done) {
@@ -309,82 +267,35 @@
     };
     step();
   }
-  function fallback() {
-    // without the file the page plays its own tune
-    song = false;
-    deck?.pause();
-    deck = null;
-    playing = false;
-    if (enabled && !document.hidden) start();
+  function unavailable() {
+    stop();
+    enabled = false;
+    music.textContent = 'Звук недоступен';
+    music.disabled = true;
   }
-  async function startSong() {
-    const back = deck.currentTime > 0;
-    if (back) deck.volume = 0;
-    await deck.play();
-    if (!enabled || document.hidden) return deck.pause();
-    playing = true;
-    music.classList.add('playing');
-    music.setAttribute('aria-label', 'Выключить музыку');
-    if (back) fadeTo(1, 1200);
-  }
-  function stopSong() {
-    if (!deck || deck.paused) return;
-    if (document.hidden) return deck.pause();
-    fadeTo(0, 300, () => playing || deck.pause());
-  }
-
   function stop() {
-    clearTimeout(timer);
     hush?.pause();
     playing = false;
     music.classList.remove('playing');
-    if (song) return stopSong();
-    if (!audio) return;
-    const old = audio;
-    old.onstatechange = null;
-    master.gain.setTargetAtTime(0, old.currentTime, 0.055);
-    audio = null;
-    setTimeout(() => old.close().catch(() => {}), 330);
-  }
-  function play() {
-    playing = true;
-    music.classList.add('playing');
-    music.setAttribute('aria-label', 'Выключить музыку');
-    bar();
+    if (deck.paused) return;
+    if (document.hidden) return deck.pause();
+    fadeTo(0, 300, () => playing || deck.pause());
   }
   async function start() {
-    if (!enabled || document.hidden || (playing && (song ? !deck.paused : audio?.state === 'running'))) return;
+    if (!enabled || document.hidden || (playing && !deck.paused)) return;
     unmute();
-    if (song) {
-      try {
-        await startSong();
-      } catch (error) {
-        // no permission yet: the next tap tries again; a broken file falls back to the tune
-        if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') fallback();
-      }
-      return;
-    }
     try {
-      if (!audio) {
-        audio = new (window.AudioContext || window.webkitAudioContext)();
-        master = audio.createGain();
-        master.gain.setValueAtTime(0, audio.currentTime);
-        master.gain.linearRampToValueAtTime(0.45, audio.currentTime + 3.5);
-        audio.onstatechange = () => {
-          if (audio?.state === 'running' && !playing && enabled && !document.hidden) play();
-        };
-        master.connect(audio.destination);
-      }
-      const ctx = audio;
-      if (ctx.state !== 'running') await ctx.resume();
-      if (audio !== ctx || playing || ctx.state !== 'running') return;
-      play();
+      const back = deck.currentTime > 0;
+      if (back) deck.volume = 0;
+      await deck.play();
+      if (!enabled || document.hidden) return deck.pause();
+      playing = true;
+      music.classList.add('playing');
+      music.setAttribute('aria-label', 'Выключить музыку');
+      if (back) fadeTo(1, 1200);
     } catch (error) {
-      if (error.name === 'NotAllowedError' || !audio) return;
-      stop();
-      music.textContent = 'Звук недоступен';
-      music.disabled = true;
-      enabled = false;
+      // no permission yet: the next tap tries again
+      if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') unavailable();
     }
   }
   music.setAttribute('aria-label', 'Включить музыку');
@@ -403,7 +314,7 @@
     document.addEventListener(
       type,
       (event) => {
-        if (event.isTrusted && !music.contains(event.target) && enabled && (!playing || (song ? deck.paused : audio?.state !== 'running')))
+        if (event.isTrusted && !music.contains(event.target) && enabled && (!playing || deck.paused))
           start();
       },
       { passive: true },
@@ -422,7 +333,6 @@
   const cover = document.querySelector('#cover');
   const letter = document.querySelector('#letter');
   const reply = document.querySelector('#rsvp');
-  // the other designs bring their own movement
   if (!cover || !letter || !reply) return;
   let motion = 0;
   function cancel() {
