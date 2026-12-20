@@ -476,7 +476,8 @@
       return null;
     }
     const { queue, hidden, duration } = orderFlowers(node, groups, w);
-    const tool = needle(node, w, h);
+    // the reply page is sewn with no needle, like its beadwork
+    const tool = node.closest('#rsvp') ? null : needle(node, w, h);
     function cross(cell, full) {
       const { s, x, y } = cell;
       ctx.drawImage(atlas, s, full ? scale : 0, scale, scale, x * scale, y * scale, scale, scale);

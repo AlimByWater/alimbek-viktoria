@@ -3401,3 +3401,109 @@ html:not(.gold-curtain) .opening .valance.top {
     radial-gradient(circle at 50% 0, #561020 5.5px, transparent 6px) 0 23px / 13px 7px repeat-x,
     linear-gradient(#4b0b17, #561020) 0 0 / 100% 23px no-repeat;
 }
+
+/* Cross-stitch and beads on the reply page (beadwork.js). Each leg of a cross is drawn like a
+   thread pulled through: it waits, then runs and settles. Beads land on a small spring, then
+   their highlights shimmer and now and then one flashes a tiny star. */
+.response.beaded {
+  position: relative;
+}
+.beadwork svg {
+  display: block;
+  margin: auto;
+  overflow: visible;
+}
+.beadwork .crosses path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--leg) * 1px) 100px;
+  stroke-dashoffset: calc(var(--leg) * 1px);
+  transition: stroke-dashoffset 0.42s cubic-bezier(0.7, 0, 0.15, 1) var(--d);
+}
+.beadwork .crosses {
+  filter: drop-shadow(0 1px 0.6px #0a142a88);
+}
+.beadwork.sewn .crosses path {
+  stroke-dashoffset: 0;
+}
+.beadwork .bead .pop {
+  transform: scale(0);
+  opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--d) + 0.2s),
+    opacity 0.2s ease calc(var(--d) + 0.2s);
+  transition-timing-function: linear(0, 0.38 11%, 0.86 24%, 1.12 36%, 1.16 42%, 1.06 56%, 0.97 70%, 1.01 84%, 1), ease;
+}
+.beadwork.sewn .bead .pop {
+  transform: none;
+  opacity: 1;
+}
+.beadwork .bead .hi {
+  opacity: 0.55;
+}
+.beadwork .bead .flare {
+  opacity: 0;
+}
+.beadwork.sewn:not(.still) .bead .hi {
+  animation: bead-glint var(--t) ease-in-out calc(var(--d) + 0.9s) infinite;
+}
+.beadwork.sewn:not(.still) .bead .flare {
+  animation: bead-flare var(--w) linear calc(var(--d) + 1.4s) infinite;
+}
+.beadwork.still .bead .flare {
+  animation: bead-flare var(--w) linear 0s infinite;
+}
+.beadwork.still .bead .hi {
+  animation: bead-glint var(--t) ease-in-out 0s infinite;
+}
+.beadwork.still :is(.crosses path, .bead .pop) {
+  transition: none;
+}
+@keyframes bead-glint {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes bead-flare {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  91% {
+    opacity: 0.95;
+    transform: scale(1) rotate(25deg);
+  }
+}
+.beadwork.crown {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+.beadwork.crown svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.beadwork.crown img {
+  position: relative;
+  z-index: 1;
+}
+.beadwork.band {
+  margin: -16px auto 26px;
+}
+.beadwork.vine {
+  position: absolute;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .beadwork .bead :is(.hi, .flare) {
+    animation: none !important;
+  }
+}

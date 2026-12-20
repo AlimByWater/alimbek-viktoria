@@ -277,82 +277,21 @@
   let enabled = true,
     playing = false;
 
-  // Two recorded tracks, both loaded from the start; each visit plays the other one than last
-  // time (a fresh browser picks at random). The «Музыка» button turns the sound off and on.
-  // Each file already starts at the chosen second, with its gentle rise and the soft end of each
-  // loop inside it, because phones ignore volume set from the page. Ogg Opus where the browser
-  // plays it, MP3 elsewhere. ?music=synth brings back the tune above.
+  // Our own ambient piece (music/ambient.*): slow pad chords in D major with sparse bells, made for
+  // the invitation. Its gentle rise and the soft end of each loop are in the file itself, because
+  // phones ignore volume set from the page. Ogg Opus where the browser plays it, MP3 elsewhere.
+  // ?music=synth brings back the tune above.
   const probe = document.createElement('audio');
-  const ext = probe.canPlayType('audio/ogg; codecs=opus') ? '.ogg' : '.mp3';
-  const TRACKS =
-    new URLSearchParams(location.search).get('music') === 'synth'
-      ? []
-      : [
-          { name: 'Burial — Hiders', file: 'music/hiders' },
-          { name: 'Torus — Summer of Love', file: 'music/summer' },
-        ];
-  let song = TRACKS.length > 0,
-    pick = 0;
-  if (song) {
-    try {
-      const saved = localStorage.getItem('invite-track'),
-        last = saved === null ? NaN : Number(saved);
-      pick = Number.isInteger(last) && last >= 0 && last < TRACKS.length ? (last + 1) % TRACKS.length : Math.floor(Math.random() * TRACKS.length);
-      localStorage.setItem('invite-track', String(pick));
-    } catch {
-      pick = Math.floor(Math.random() * TRACKS.length);
-    }
-  }
-  const decks = [];
+  let song = new URLSearchParams(location.search).get('music') !== 'synth';
   let deck = null,
-    fading = 0,
-    named = false;
-  function deckFor(i) {
-    if (!decks[i]) {
-      const d = new Audio(TRACKS[i].file + ext + '?v=3');
-      d.loop = true;
-      d.preload = 'auto';
-      d.setAttribute('playsinline', '');
-      // only the track meant to play falls back to the tune; a spare one that fails is just skipped
-      d.addEventListener('error', () => d === deck && fallback(), { once: true });
-      decks[i] = d;
-    }
-    return decks[i];
-  }
-  // start loading while the guest looks at the curtain, so the music is ready at the first tap
+    fading = 0;
   if (song) {
-    deck = deckFor(pick);
-    TRACKS.forEach((_, i) => deckFor(i));
-  }
-
-  // a small note under the button names the track for a moment
-  const style = document.createElement('style');
-  style.textContent =
-    '.track-note{position:fixed;z-index:1200;padding:9px 15px;border-radius:20px;background:#1d1220eb;color:#fff3dc;' +
-    'font:500 14px/1.2 Sans,system-ui,sans-serif;box-shadow:0 8px 22px #0005;opacity:0;translate:0 -6px;' +
-    'transition:opacity .35s ease,translate .45s ease;pointer-events:none;white-space:nowrap}' +
-    '.track-note.show{opacity:1;translate:none}';
-  document.head.append(style);
-  const note = document.createElement('div');
-  note.className = 'track-note';
-  note.setAttribute('role', 'status');
-  note.setAttribute('aria-live', 'polite');
-  document.body.append(note);
-  let noteTimer = 0;
-  function tell(text) {
-    const r = music.getBoundingClientRect();
-    note.textContent = text;
-    note.style.top = r.bottom + 8 + 'px';
-    note.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
-    note.classList.add('show');
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => note.classList.remove('show'), 2600);
-  }
-  function labelButton() {
-    music.setAttribute(
-      'aria-label',
-      enabled ? 'Выключить музыку' : 'Включить музыку',
-    );
+    // start loading while the guest looks at the curtain, so the music is ready at the first tap
+    deck = new Audio((probe.canPlayType('audio/ogg; codecs=opus') ? 'music/ambient.ogg' : 'music/ambient.mp3') + '?v=1');
+    deck.loop = true;
+    deck.preload = 'auto';
+    deck.setAttribute('playsinline', '');
+    deck.addEventListener('error', fallback, { once: true });
   }
 
   // a short fade where the browser allows it (computers); on phones the music simply pauses
@@ -373,7 +312,7 @@
   function fallback() {
     // without the file the page plays its own tune
     song = false;
-    for (const d of decks) d?.pause();
+    deck?.pause();
     deck = null;
     playing = false;
     if (enabled && !document.hidden) start();
@@ -385,15 +324,7 @@
     if (!enabled || document.hidden) return deck.pause();
     playing = true;
     music.classList.add('playing');
-    labelButton();
-    // name the track when it first sounds, so the two can be told apart
-    if (!named) {
-      named = true;
-      // under the curtain the button is hidden, so the name waits until the curtain has parted
-      if (document.documentElement.hasAttribute('data-sealed'))
-        document.addEventListener('opened', () => setTimeout(() => tell(TRACKS[pick].name), 400), { once: true });
-      else tell(TRACKS[pick].name);
-    }
+    music.setAttribute('aria-label', 'Выключить музыку');
     if (back) fadeTo(1, 1200);
   }
   function stopSong() {
