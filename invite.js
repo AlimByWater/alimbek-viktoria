@@ -277,7 +277,8 @@
   let enabled = true,
     playing = false;
 
-  // Two recorded tracks; the «Музыка» button steps through them and then turns the sound off.
+  // Two recorded tracks, both loaded from the start; each visit plays the other one than last
+  // time (a fresh browser picks at random). The «Музыка» button turns the sound off and on.
   // Each file already starts at the chosen second, with its gentle rise and the soft end of each
   // loop inside it, because phones ignore volume set from the page. Ogg Opus where the browser
   // plays it, MP3 elsewhere. ?music=synth brings back the tune above.
@@ -292,22 +293,37 @@
         ];
   let song = TRACKS.length > 0,
     pick = 0;
+  if (song) {
+    try {
+      const saved = localStorage.getItem('invite-track'),
+        last = saved === null ? NaN : Number(saved);
+      pick = Number.isInteger(last) && last >= 0 && last < TRACKS.length ? (last + 1) % TRACKS.length : Math.floor(Math.random() * TRACKS.length);
+      localStorage.setItem('invite-track', String(pick));
+    } catch {
+      pick = Math.floor(Math.random() * TRACKS.length);
+    }
+  }
   const decks = [];
   let deck = null,
-    fading = 0;
+    fading = 0,
+    named = false;
   function deckFor(i) {
     if (!decks[i]) {
       const d = new Audio(TRACKS[i].file + ext + '?v=3');
       d.loop = true;
       d.preload = 'auto';
       d.setAttribute('playsinline', '');
-      d.addEventListener('error', fallback, { once: true });
+      // only the track meant to play falls back to the tune; a spare one that fails is just skipped
+      d.addEventListener('error', () => d === deck && fallback(), { once: true });
       decks[i] = d;
     }
     return decks[i];
   }
   // start loading while the guest looks at the curtain, so the music is ready at the first tap
-  if (song) deck = deckFor(0);
+  if (song) {
+    deck = deckFor(pick);
+    TRACKS.forEach((_, i) => deckFor(i));
+  }
 
   // a small note under the button names the track for a moment
   const style = document.createElement('style');
@@ -335,7 +351,7 @@
   function labelButton() {
     music.setAttribute(
       'aria-label',
-      !enabled ? 'Включить музыку' : song && pick < TRACKS.length - 1 ? 'Следующий трек' : 'Выключить музыку',
+      enabled ? 'Выключить музыку' : 'Включить музыку',
     );
   }
 
@@ -370,21 +386,12 @@
     playing = true;
     music.classList.add('playing');
     labelButton();
-    if (back) fadeTo(1, 1200);
-  }
-  async function nextTrack() {
-    const old = deck;
-    pick = (pick + 1) % TRACKS.length;
-    deck = deckFor(pick);
-    old.pause();
-    // skip the quietest seconds of the rise, so the change is heard at once
-    if (deck.currentTime < 2.5) deck.currentTime = 2.5;
-    tell(TRACKS[pick].name);
-    try {
-      await startSong();
-    } catch (error) {
-      if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') fallback();
+    // name the track when it first sounds, so the two can be told apart
+    if (!named) {
+      named = true;
+      tell(TRACKS[pick].name);
     }
+    if (back) fadeTo(1, 1200);
   }
   function stopSong() {
     if (!deck || deck.paused) return;
@@ -448,29 +455,6 @@
   }
   music.setAttribute('aria-label', 'Включить музыку');
   music.onclick = () => {
-    if (song) {
-      if (!enabled) {
-        enabled = true;
-        music.setAttribute('aria-pressed', 'true');
-        if (deck !== decks[0]) deck.pause();
-        pick = 0;
-        deck = deckFor(0);
-        tell(TRACKS[0].name);
-        start();
-      } else if (!playing) {
-        tell(TRACKS[pick].name);
-        start();
-      } else if (pick < TRACKS.length - 1) {
-        nextTrack();
-      } else {
-        enabled = false;
-        music.setAttribute('aria-pressed', 'false');
-        stop();
-        tell('Музыка выключена');
-      }
-      labelButton();
-      return;
-    }
     if (enabled && !playing) {
       start();
       return;
