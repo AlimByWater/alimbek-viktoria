@@ -654,12 +654,21 @@
       ink.restore();
     }
   }
-  document.fonts.load('500 48px Display', line).then(() => {
-    ratio = Math.min(devicePixelRatio || 1, 2);
-    W = innerWidth;
-    shapeName();
-    if (!frame) frame = requestAnimationFrame(paint);
-  });
+  // The words on the curtain wait for their real fonts and for the sewn name, so nothing jumps;
+  // then they come out line by line.
+  Promise.all([
+    document.fonts.load('500 48px Display', line + 'Алимбек и Виктория'),
+    document.fonts.load('500 16px Sans', 'Свадебное приглашение Открыть 17 января 2027 Владикавказ'),
+    document.fonts.load('400 30px Script', 'и'),
+  ])
+    .catch(() => {})
+    .then(() => {
+      ratio = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth;
+      shapeName();
+      if (!frame) frame = requestAnimationFrame(paint);
+      requestAnimationFrame(() => veil.classList.add('ready'));
+    });
 
   // ---------- the loop ----------
   let last = 0,

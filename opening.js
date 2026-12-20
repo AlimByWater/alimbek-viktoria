@@ -187,5 +187,7 @@
   });
   build();
   frame = requestAnimationFrame(paint);
+  // the threads fade in over the placeholder backdrop instead of appearing at once
+  requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('woven')));
   button.focus({ preventScroll: true });
 })();

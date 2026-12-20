@@ -3249,3 +3249,58 @@ html[data-scene='porcelain'] #rsvp {
 #reply .check input:checked:after {
   translate: 0 -2px;
 }
+
+/* First opening of the page: the threads fade in, then the words rise line by line once their fonts are in */
+.opening > canvas:first-child {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.opening.woven > canvas:first-child {
+  opacity: 1;
+}
+html .opening .seal > * {
+  opacity: 0;
+  translate: 0 12px;
+  filter: blur(6px);
+  transition:
+    opacity 1.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+    translate 1.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 1.3s ease,
+    scale 0.2s ease;
+}
+html .opening.ready .seal > * {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+html .opening.ready .seal > :nth-child(1) {
+  transition-delay: 0.1s;
+}
+html .opening.ready .seal > :nth-child(2) {
+  transition-delay: 0.35s;
+}
+html .opening.ready .seal > :nth-child(n + 3) {
+  transition-delay: 0.75s;
+}
+html .opening.ready .seal > .open {
+  transition-delay: 1.15s;
+}
+html .opening.ready .seal > .quiet {
+  transition-delay: 1.4s;
+}
+.opening .seal:before {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.opening.ready .seal:before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .opening .seal > *,
+  .opening > canvas:first-child,
+  .opening .seal:before {
+    transition: opacity 0.6s ease !important;
+    translate: none;
+    filter: none;
+  }
+}
