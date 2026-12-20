@@ -8,7 +8,11 @@
   <title>Алимбек и Виктория · 17 января 2027</title>
   <link rel="icon" href="heart.svg">
   <script>{const v=new URLSearchParams(location.search).get('v');if(v==='2'||v==='3')location.replace((v==='2'?'hoop.html':'sampler.html')+location.search+location.hash)}
-if (!location.hash) document.documentElement.setAttribute('data-sealed', '');</script>
+if (!location.hash) {
+  document.documentElement.setAttribute('data-sealed', '');
+  // the phone's bars take the colour of the curtain while it hangs
+  document.querySelector('meta[name=theme-color]').content = '#4a0c18';
+}</script>
   <link rel="stylesheet" href="style.css">
   <script defer src="charts.js"></script>
   <script defer src="feedback.js"></script>

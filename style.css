@@ -42,6 +42,7 @@
 html {
   scroll-behavior: smooth;
   background: #0a1021;
+  transition: background-color 1.6s ease;
 }
 body,
 h1,
@@ -2768,6 +2769,11 @@ html:not([data-sealed]) .opening {
 }
 html[data-sealed] {
   overflow: hidden;
+  /* Safari fills the strips under the status bar and the toolbar with this colour, so it matches the curtain */
+  background-color: #4a0c18;
+}
+html[data-sealed].unsealing {
+  background-color: #0a1021;
 }
 .opening {
   position: fixed;

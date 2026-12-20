@@ -163,6 +163,7 @@
     document.dispatchEvent(new Event('sewn'));
     document.dispatchEvent(new Event('opening'));
     root.classList.add('unsealing');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#0c1222');
     veil.classList.add('parting');
     button.disabled = true;
     if (reduced.matches) {
