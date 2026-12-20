@@ -476,28 +476,8 @@
     }
     c.restore();
   }
+  // no needle on the curtain: only a small glint where the stitch is being laid
   function drawNeedle(n) {
-    const len = 24,
-      ang = Math.atan2(n.dy, n.dx) + 0.5;
-    const bx = n.x - Math.cos(ang) * len,
-      by = n.y - Math.sin(ang) * len;
-    // the thread runs from the eye back to the last stitch with a little slack
-    c.strokeStyle = GOLD;
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(bx, by);
-    c.quadraticCurveTo(bx - n.dx * 26 + n.dy * 16, by - n.dy * 26 - n.dx * 16, n.x - n.dx * 10, n.y - n.dy * 10);
-    c.stroke();
-    const steel = c.createLinearGradient(bx, by, n.x, n.y);
-    steel.addColorStop(0, '#9a9aa6');
-    steel.addColorStop(0.5, '#f4f4fa');
-    steel.addColorStop(1, '#b8b8c4');
-    c.strokeStyle = steel;
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.moveTo(bx, by);
-    c.lineTo(n.x, n.y);
-    c.stroke();
     sparkle(n.x, n.y, 3, 0.6);
   }
 
@@ -625,28 +605,9 @@
         ink.globalCompositeOperation = 'source-over';
       }
     }
-    // the needle rides the edge of the work, up and down through the cloth
+    // a soft glint rides the edge of the work, up and down like a stitch through the cloth
     if (k < 1 && !still) {
       const y = name.base - name.size * (0.35 + 0.3 * Math.sin(time * 16));
-      ink.save();
-      const len = name.size * 0.5;
-      const steel = ink.createLinearGradient(edge, y, edge + len * 0.6, y - len);
-      steel.addColorStop(0, '#f6f6fb');
-      steel.addColorStop(1, '#8e909c');
-      ink.strokeStyle = steel;
-      ink.lineWidth = 1.6;
-      ink.lineCap = 'round';
-      ink.beginPath();
-      ink.moveTo(edge, y);
-      ink.lineTo(edge + len * 0.6, y - len);
-      ink.stroke();
-      ink.strokeStyle = gilt ? 'rgba(232,196,136,0.9)' : 'rgba(168,196,240,0.9)';
-      ink.lineWidth = 1;
-      ink.beginPath();
-      ink.moveTo(edge + len * 0.55, y - len * 0.92);
-      ink.quadraticCurveTo(edge + len * 1.3, y - len * 1.4, edge + len * 1.1, y - len * 0.2);
-      ink.stroke();
-      ink.restore();
       ink.save();
       ink.globalCompositeOperation = 'lighter';
       const glow = ink.createRadialGradient(edge, y, 0, edge, y, 9);
