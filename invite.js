@@ -277,26 +277,68 @@
   let enabled = true,
     playing = false;
 
-  // The recorded track starts at 0:52 of the song. Its gentle rise and the soft end of each loop
-  // are in the file itself, because phones ignore volume set from the page. Ogg Opus where the
-  // browser plays it, MP3 elsewhere. ?music=synth brings back the tune above.
+  // Two recorded tracks; the «Музыка» button steps through them and then turns the sound off.
+  // Each file already starts at the chosen second, with its gentle rise and the soft end of each
+  // loop inside it, because phones ignore volume set from the page. Ogg Opus where the browser
+  // plays it, MP3 elsewhere. ?music=synth brings back the tune above.
   const probe = document.createElement('audio');
-  let song =
+  const ext = probe.canPlayType('audio/ogg; codecs=opus') ? '.ogg' : '.mp3';
+  const TRACKS =
     new URLSearchParams(location.search).get('music') === 'synth'
-      ? ''
-      : probe.canPlayType('audio/ogg; codecs=opus')
-        ? 'music/hiders.ogg?v=3'
-        : 'music/hiders.mp3?v=3';
+      ? []
+      : [
+          { name: 'Burial — Hiders', file: 'music/hiders' },
+          { name: 'Torus — Summer of Love', file: 'music/summer' },
+        ];
+  let song = TRACKS.length > 0,
+    pick = 0;
+  const decks = [];
   let deck = null,
     fading = 0;
-  if (song) {
-    // start loading while the guest looks at the curtain, so the music is ready at the first tap
-    deck = new Audio(song);
-    deck.loop = true;
-    deck.preload = 'auto';
-    deck.setAttribute('playsinline', '');
-    deck.addEventListener('error', fallback, { once: true });
+  function deckFor(i) {
+    if (!decks[i]) {
+      const d = new Audio(TRACKS[i].file + ext + '?v=3');
+      d.loop = true;
+      d.preload = 'auto';
+      d.setAttribute('playsinline', '');
+      d.addEventListener('error', fallback, { once: true });
+      decks[i] = d;
+    }
+    return decks[i];
   }
+  // start loading while the guest looks at the curtain, so the music is ready at the first tap
+  if (song) deck = deckFor(0);
+
+  // a small note under the button names the track for a moment
+  const style = document.createElement('style');
+  style.textContent =
+    '.track-note{position:fixed;z-index:1200;padding:9px 15px;border-radius:20px;background:#1d1220eb;color:#fff3dc;' +
+    'font:500 14px/1.2 Sans,system-ui,sans-serif;box-shadow:0 8px 22px #0005;opacity:0;translate:0 -6px;' +
+    'transition:opacity .35s ease,translate .45s ease;pointer-events:none;white-space:nowrap}' +
+    '.track-note.show{opacity:1;translate:none}';
+  document.head.append(style);
+  const note = document.createElement('div');
+  note.className = 'track-note';
+  note.setAttribute('role', 'status');
+  note.setAttribute('aria-live', 'polite');
+  document.body.append(note);
+  let noteTimer = 0;
+  function tell(text) {
+    const r = music.getBoundingClientRect();
+    note.textContent = text;
+    note.style.top = r.bottom + 8 + 'px';
+    note.style.right = Math.max(8, document.documentElement.clientWidth - r.right) + 'px';
+    note.classList.add('show');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => note.classList.remove('show'), 2600);
+  }
+  function labelButton() {
+    music.setAttribute(
+      'aria-label',
+      !enabled ? 'Включить музыку' : song && pick < TRACKS.length - 1 ? 'Следующий трек' : 'Выключить музыку',
+    );
+  }
+
   // a short fade where the browser allows it (computers); on phones the music simply pauses
   function fadeTo(to, ms, done) {
     clearTimeout(fading);
@@ -314,7 +356,8 @@
   }
   function fallback() {
     // without the file the page plays its own tune
-    song = '';
+    song = false;
+    for (const d of decks) d?.pause();
     deck = null;
     playing = false;
     if (enabled && !document.hidden) start();
@@ -326,8 +369,22 @@
     if (!enabled || document.hidden) return deck.pause();
     playing = true;
     music.classList.add('playing');
-    music.setAttribute('aria-label', 'Выключить музыку');
+    labelButton();
     if (back) fadeTo(1, 1200);
+  }
+  async function nextTrack() {
+    const old = deck;
+    pick = (pick + 1) % TRACKS.length;
+    deck = deckFor(pick);
+    old.pause();
+    // skip the quietest seconds of the rise, so the change is heard at once
+    if (deck.currentTime < 2.5) deck.currentTime = 2.5;
+    tell(TRACKS[pick].name);
+    try {
+      await startSong();
+    } catch (error) {
+      if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') fallback();
+    }
   }
   function stopSong() {
     if (!deck || deck.paused) return;
@@ -391,6 +448,29 @@
   }
   music.setAttribute('aria-label', 'Включить музыку');
   music.onclick = () => {
+    if (song) {
+      if (!enabled) {
+        enabled = true;
+        music.setAttribute('aria-pressed', 'true');
+        if (deck !== decks[0]) deck.pause();
+        pick = 0;
+        deck = deckFor(0);
+        tell(TRACKS[0].name);
+        start();
+      } else if (!playing) {
+        tell(TRACKS[pick].name);
+        start();
+      } else if (pick < TRACKS.length - 1) {
+        nextTrack();
+      } else {
+        enabled = false;
+        music.setAttribute('aria-pressed', 'false');
+        stop();
+        tell('Музыка выключена');
+      }
+      labelButton();
+      return;
+    }
     if (enabled && !playing) {
       start();
       return;
