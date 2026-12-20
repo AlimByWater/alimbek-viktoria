@@ -60,6 +60,10 @@ body {
     color: var(--paper);
     text-align: center;
 }
+/* no pinch or double-tap zoom: only scrolling */
+html {
+  touch-action: pan-x pan-y;
+}
 button,
 a,
 input,
@@ -1509,6 +1513,19 @@ form .primary:active {
 #place .links a {
   border-color: #fff9;
 }
+/* the "opens elsewhere" arrow is sewn in small crosses, in the red thread of the letter */
+#place .links .stitch {
+  color: #8c2338;
+  flex: none;
+}
+.links .stitch {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-left: 6px;
+}
+#place .links .stitch {
+  margin-left: 0;
+}
 #rsvp {
   padding-block: clamp(46px, 6svh, 70px) 38px;
 }
@@ -2049,16 +2066,12 @@ section:focus {
 }
 .picture:has(.pomegranate) {
   cursor: grab;
-    touch-action: pan-y pinch-zoom;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
 }
 .picture.held {
   cursor: grabbing;
-}
-.picture:has(.pomegranate) > :is(button, small) {
-  position: relative;
-    z-index: 3;
 }
 .pomegranate[hidden] {
   display: none;
@@ -2078,39 +2091,6 @@ section:focus {
 .picture.ready .pomegranate {
   opacity: 1;
 }
-.bloom {
-  display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 52px;
-    background: linear-gradient(140deg, #ffffffc7, #fff5);
-    border: 1px solid #fff9;
-    border-radius: 33px;
-    box-shadow:
-      0 3px 14px #48223c10,
-      inset 0 -1px 3px #31234417;
-    color: #64152d;
-    padding: 10px 24px;
-    font-size: 18px;
-    cursor: pointer;
-    position: relative;
-}
-.bloom[aria-busy='true'] {
-  cursor: progress;
-}
-.bloom:active {
-  scale: 0.98;
-}
-.turn-hint {
-  display: flex;
-    align-items: center;
-    gap: 7px;
-    line-height: 1.2;
-    color: #435b72;
-    font-size: 15px;
-    margin: 10px auto 0;
-}
 .reader {
   position: absolute;
     width: 1px;
@@ -2119,24 +2099,17 @@ section:focus {
     overflow: hidden;
 }
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  /* The names lead: the fruit sits a little smaller above them */
   [data-scene='porcelain'] #cover .picture {
-    width: min(97vw, 43svh);
+    width: min(90vw, 39svh);
         margin: 0 auto;
   }
   [data-scene='porcelain'] #cover .hero {
     margin: 4svh auto 0;
   }
   [data-scene='porcelain'] #cover .hero h1 {
-    font-size: min(15.7vw, 7.3svh);
-        margin: 0.36em 0 0.25em;
-  }
-  [data-scene='porcelain'] .bloom {
-    min-height: 50px;
-        font-size: 17px;
-        padding: 10px 22px;
-  }
-  [data-scene='porcelain'] .turn-hint {
-    margin-top: 7px;
+    font-size: min(18.6vw, 8.7svh);
+        margin: 0.3em 0 0.22em;
   }
   [data-scene='porcelain'] .kicker {
     margin-bottom: 5px;
@@ -2151,7 +2124,7 @@ section:focus {
 }
 @media (max-height: 700px) and (max-width: 760px) {
   [data-scene='porcelain'] #cover .picture {
-    width: min(94vw, 40svh);
+    width: min(88vw, 36svh);
   }
   [data-scene='porcelain'] #cover .hero {
     margin-top: 5svh;
@@ -2236,7 +2209,7 @@ section:focus {
 }
 @media (max-height: 650px) and (max-width: 760px) {
   [data-scene='porcelain'] #cover .picture {
-    width: min(94vw, 38svh);
+    width: min(86vw, 34svh);
   }
   [data-scene='porcelain'] #cover {
     min-height: 572px;
@@ -2245,7 +2218,7 @@ section:focus {
     margin-top: 4svh;
   }
   [data-scene='porcelain'] #cover h1 {
-    font-size: min(14vw, 6.65svh);
+    font-size: min(16.4vw, 7.8svh);
   }
 }
 /* Opening curtain of red threads */

@@ -251,8 +251,20 @@
   deck.setAttribute('playsinline', '');
   deck.addEventListener('error', unavailable, { once: true });
   let fading = 0;
+  // Phones ignore volume set from the page, so there the music pauses at once instead of fading.
+  const fades = (() => {
+    const probe = new Audio();
+    probe.volume = 0.5;
+    return probe.volume === 0.5;
+  })();
 
-  // a short fade where the browser allows it (computers); on phones the music simply pauses
+  // the button answers the tap at once; the sound follows as soon as the browser lets it
+  function show(on) {
+    music.classList.toggle('playing', on);
+    music.setAttribute('aria-label', on ? 'Выключить музыку' : 'Включить музыку');
+  }
+
+  // a short fade on computers
   function fadeTo(to, ms, done) {
     clearTimeout(fading);
     const from = deck.volume,
@@ -276,38 +288,36 @@
   function stop() {
     hush?.pause();
     playing = false;
-    music.classList.remove('playing');
+    show(false);
     if (deck.paused) return;
-    if (document.hidden) return deck.pause();
-    fadeTo(0, 300, () => playing || deck.pause());
+    if (document.hidden || !fades) return deck.pause();
+    fadeTo(0, 160, () => playing || deck.pause());
   }
-  async function start() {
+  async function start(pressed) {
     if (!enabled || document.hidden || (playing && !deck.paused)) return;
+    if (pressed) show(true);
     unmute();
     try {
-      const back = deck.currentTime > 0;
-      if (back) deck.volume = 0;
+      const back = deck.currentTime > 0 && fades;
+      clearTimeout(fading);
+      deck.volume = back ? 0 : 1;
       await deck.play();
       if (!enabled || document.hidden) return deck.pause();
       playing = true;
-      music.classList.add('playing');
-      music.setAttribute('aria-label', 'Выключить музыку');
-      if (back) fadeTo(1, 1200);
+      show(true);
+      if (back) fadeTo(1, 700);
     } catch (error) {
+      if (!playing) show(false);
       // no permission yet: the next tap tries again
       if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') unavailable();
     }
   }
   music.setAttribute('aria-label', 'Включить музыку');
   music.onclick = () => {
-    if (enabled && !playing) {
-      start();
-      return;
-    }
-    enabled = !enabled;
+    // on, but held back by the browser until now: this tap starts it
+    enabled = !(enabled && playing);
     music.setAttribute('aria-pressed', String(enabled));
-    music.setAttribute('aria-label', enabled ? 'Выключить музыку' : 'Включить музыку');
-    if (enabled) start();
+    if (enabled) start(true);
     else stop();
   };
   for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {

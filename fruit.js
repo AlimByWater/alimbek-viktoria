@@ -7,15 +7,10 @@
   view.setAttribute('aria-label', 'Гранат с вышивкой. Нажмите, чтобы вышить цветок.');
   view.setAttribute('role', 'button');
   view.tabIndex = 0;
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'bloom';
-  button.innerHTML =
-    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"><path d="M12 9C-1 0 1 17 9 14C0 23 19 24 14 15C24 22 26 5 15 10C21 0 7 0 12 9Z"/><circle cx="12" cy="12" r="2"/></svg><span>Вышиваем…</span>';
-  // The first flower sews itself, so the button waits until it is done.
-  button.setAttribute('aria-busy', 'true');
-  host.replaceChildren(view, button);
-  const title = button.querySelector('span');
+  // A tap on the fruit sews the next flower. The first one sews itself, and taps wait while a
+  // flower is being sewn.
+  let busy = true;
+  host.replaceChildren(view);
   const status = document.createElement('span');
   status.className = 'reader';
   status.setAttribute('role', 'status');
@@ -974,7 +969,7 @@
   function fallback() {
     if (view.hidden) return;
     playback = null;
-    button.removeAttribute('aria-busy');
+    busy = false;
     c.clearRect(0, 0, sewing.width, sewing.height);
     still.tabIndex = 0;
     still.setAttribute('role', 'button');
@@ -987,8 +982,8 @@
     view.hidden = true;
     still.className = 'pomegranate';
     still.alt = 'Гранат с голубыми цветами, вышитыми крестиком';
+    still.setAttribute('aria-label', view.getAttribute('aria-label'));
     host.prepend(still);
-    title.textContent = state === 2 ? 'Начать заново' : 'Вышить ещё цветок';
     render = () => {
       still.src = ['bloom1.webp', 'bloom2.webp', 'bloom3.webp'][state];
     };
@@ -1091,12 +1086,11 @@
     count = playback.count;
     c.clearRect(0, 0, sewing.width, sewing.height);
     draw();
-    title.textContent = state === 2 ? 'Начать заново' : 'Вышить ещё цветок';
     status.textContent = ['На гранате один цветок', 'Вышито два цветка', 'Вышито три цветка'][state];
     const next = playback.next;
     playback = null;
     if (next) return next();
-    button.removeAttribute('aria-busy');
+    busy = false;
     idle(2600, 12000);
   }
   function tick(now) {
@@ -1156,14 +1150,13 @@
     if (!frame) frame = requestAnimationFrame(tick);
   }
   function addFlower() {
-    if (button.hasAttribute('aria-busy') || down || !render) return;
+    if (busy || down || !render) return;
     if (view.hidden) document.dispatchEvent(new Event('sewn'));
     settleSway();
     state = (state + 1) % 3;
     const goal = state ? state * 1.52 + 0.12 : -0.04;
     const distance = (((goal - angle) % tau) + tau) % tau;
-    button.setAttribute('aria-busy', 'true');
-    title.textContent = state ? 'Вышиваем…' : 'Распускаем узор…';
+    busy = true;
     const end = angle + (distance > tau - 0.45 ? distance - tau : distance),
       spin = 900 + Math.abs(distance) * 145;
     if (state) schedule(end, ends[state], spin, 4700);
@@ -1171,14 +1164,12 @@
     else
       schedule(end, 0, spin, 900, () => {
         restitch();
-        title.textContent = 'Вышиваем…';
         schedule(angle, ends[0], 300, 4700);
       });
   }
-  button.onclick = addFlower;
   let down = null;
   host.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0 || button.hasAttribute('aria-busy') || e.target.closest('button,small'))
+    if (!e.isPrimary || e.button !== 0 || busy || e.target.closest('button,small'))
       return;
     host.setPointerCapture(e.pointerId);
     settleSway();
@@ -1213,7 +1204,7 @@
   host.addEventListener('pointerup', release);
   host.addEventListener('pointercancel', release);
   view.addEventListener('keydown', (e) => {
-    if (button.hasAttribute('aria-busy')) return;
+    if (busy) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       schedule(angle + (e.key === 'ArrowLeft' ? -0.6 : 0.6), count, 430, 1);
