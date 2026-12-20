@@ -11,7 +11,9 @@
 if (!location.hash) {
   document.documentElement.setAttribute('data-sealed', '');
   // the phone's bars take the colour of the curtain while it hangs
-  document.querySelector('meta[name=theme-color]').content = '#4a0c18';
+  document.querySelector('meta[name=theme-color]').content = '#4b0b17';
+  // ?bars=plain shows the curtain without the valance, to compare
+  if (new URLSearchParams(location.search).get('bars') === 'plain') document.documentElement.classList.add('plain-bars');
 }</script>
   <link rel="preload" href="fonts/cormorant-garamond-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,6 +38,8 @@ if (!location.hash) {
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cap-a" overflow="visible"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">    <path stroke-width="4.2" d="M-1 -42 C-11 -18 0 1 17 -4 C47 -13 93 -74 151 -155"/>    <path stroke-width="4" d="M92 -4 C102 9 127 3 149 -25"/>    <path stroke-width="3.6" d="M48 -64 C30 -66 22 -78 36 -84 C50 -88 56 -74 48 -64 C84 -82 132 -86 172 -70"/>  </g>  <path fill="currentColor" d="M150 -155 C143 -112 113 -48 85 -10 C81 -2 90 5 99 -1 C127 -44 155 -106 161 -146 C162 -155 155 -160 150 -155 Z"/></symbol></svg>
 <div class="opening" role="dialog" aria-modal="true" aria-labelledby="opening-names">
   <canvas aria-hidden="true"></canvas>
+  <i class="valance top" aria-hidden="true"></i>
+  <i class="valance bottom" aria-hidden="true"></i>
   <div class="seal">
     <p class="eyebrow">Свадебное приглашение</p>
     <h2 id="opening-names">Алимбек <em>и</em> Виктория</h2>
