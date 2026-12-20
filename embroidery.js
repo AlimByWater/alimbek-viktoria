@@ -635,16 +635,17 @@
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target: node, isIntersecting, intersectionRatio } of entries) {
+        // a band starts fully clipped, so on some browsers its ratio stays 0: entering is enough
+        if (isIntersecting && node.classList.contains('sampler')) {
+          node.classList.add('sewn');
+          observer.unobserve(node);
+          continue;
+        }
         if (!isIntersecting || intersectionRatio < 0.055) {
           visible.delete(node);
           continue;
         }
         visible.add(node);
-        if (node.classList.contains('sampler')) {
-          node.classList.add('sewn');
-          observer.unobserve(node);
-          continue;
-        }
         if (!started.has(node)) {
           started.add(node);
           embroider(node);

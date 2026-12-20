@@ -1,7 +1,8 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const name = new URLSearchParams(location.search).get('guest')?.trim().slice(0, 90);
-  if (name) $('#guest').textContent = name.replace(/[!,]+$/, '') + '!';
+  // short words stay with the next one: «Батразович и\u00a0Залина»
+  if (name) $('#guest').textContent = name.replace(/[!,]+$/, '').replace(/ (и|с|в|к|а) /gi, ' $1\u00a0') + '!';
   // Counts down to the moment guests gather: 17 January 2027, 15:00 in Vladikavkaz (UTC+3).
   const wedding = Date.parse('2027-01-17T15:00:00+03:00');
   const plural = (n, one, few, many) =>
@@ -17,7 +18,7 @@
   function countdown() {
     const left = wedding - Date.now();
     const days = Math.ceil((Date.parse('2027-01-17T00:00:00+03:00') - Date.now()) / 86400000);
-    $('#until').textContent = left > 0 ? '' : days === 0 ? 'Сегодня наша свадьба!' : '';
+    $('#until').textContent = days === 0 ? (left > 0 ? 'сегодня' : 'Сегодня наша свадьба!') : '';
     if (left <= 0) {
       clock.hidden = true;
       clearInterval(ticking);
@@ -421,3 +422,21 @@
     reduced.addEventListener('change', tick);
   }
 })();
+
+// Android saves an .ics file to Downloads with no "add event" sheet, so it gets Google Calendar.
+{
+  const add = document.querySelector('#place .calendar');
+  if (add && /Android/i.test(navigator.userAgent)) {
+    const q = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: 'Свадьба Алимбека и Виктории',
+      dates: '20270117T120000Z/20270117T200000Z',
+      location: 'Ресторан «Торне», Владикавказ',
+      details: 'Сбор гостей в 15:00',
+    });
+    add.href = 'https://calendar.google.com/calendar/render?' + q;
+    add.removeAttribute('download');
+    add.target = '_blank';
+    add.rel = 'noopener noreferrer';
+  }
+}
