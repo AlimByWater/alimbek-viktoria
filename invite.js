@@ -277,67 +277,62 @@
   let enabled = true,
     playing = false;
 
-  // The recorded track, already cut to start at 0:52 of the song. ?music=synth brings back the tune above.
-  let song = new URLSearchParams(location.search).get('music') === 'synth' ? '' : 'music/hiders.mp3';
-  let deck,
-    level,
-    heard = false,
-    resting = 0;
-  // volume moves along an S-curve: barely audible at first, then opening up, then settling
-  function glide(to, seconds) {
-    const g = level.gain,
-      now = audio.currentTime,
-      from = g.value;
-    g.cancelScheduledValues(now);
-    g.setValueAtTime(from, now);
-    const steps = 12;
-    for (let k = 1; k <= steps; k++) {
-      const u = k / steps;
-      g.linearRampToValueAtTime(from + (to - from) * u * u * (3 - 2 * u), now + seconds * u);
-    }
+  // The recorded track starts at 0:52 of the song. Its gentle rise and the soft end of each loop
+  // are in the file itself, because phones ignore volume set from the page. Ogg Opus where the
+  // browser plays it, MP3 elsewhere. ?music=synth brings back the tune above.
+  const probe = document.createElement('audio');
+  let song =
+    new URLSearchParams(location.search).get('music') === 'synth'
+      ? ''
+      : probe.canPlayType('audio/ogg; codecs=opus')
+        ? 'music/hiders.ogg'
+        : 'music/hiders.mp3';
+  let deck = null,
+    fading = 0;
+  if (song) {
+    // start loading while the guest looks at the curtain, so the music is ready at the first tap
+    deck = new Audio(song);
+    deck.loop = true;
+    deck.preload = 'auto';
+    deck.setAttribute('playsinline', '');
+    deck.addEventListener('error', fallback, { once: true });
+  }
+  // a short fade where the browser allows it (computers); on phones the music simply pauses
+  function fadeTo(to, ms, done) {
+    clearTimeout(fading);
+    const from = deck.volume,
+      t0 = performance.now();
+    const step = () => {
+      const u = Math.min(1, (performance.now() - t0) / ms);
+      try {
+        deck.volume = from + (to - from) * u * u * (3 - 2 * u);
+      } catch {}
+      if (u < 1) fading = setTimeout(step, 30);
+      else done?.();
+    };
+    step();
   }
   function fallback() {
     // without the file the page plays its own tune
     song = '';
-    const old = audio;
-    audio = deck = level = null;
-    old?.close().catch(() => {});
+    deck = null;
     playing = false;
     if (enabled && !document.hidden) start();
   }
   async function startSong() {
-    if (!audio) {
-      audio = new (window.AudioContext || window.webkitAudioContext)();
-      deck = new Audio(song);
-      deck.loop = true;
-      deck.preload = 'auto';
-      deck.setAttribute('playsinline', '');
-      deck.addEventListener('error', fallback, { once: true });
-      level = audio.createGain();
-      level.gain.value = 0;
-      audio.createMediaElementSource(deck).connect(level).connect(audio.destination);
-    }
-    const ctx = audio;
-    if (ctx.state !== 'running') await ctx.resume();
+    const back = deck.currentTime > 0;
+    if (back) deck.volume = 0;
     await deck.play();
-    if (audio !== ctx || !enabled || document.hidden) return;
-    clearTimeout(resting);
+    if (!enabled || document.hidden) return deck.pause();
     playing = true;
     music.classList.add('playing');
     music.setAttribute('aria-label', 'Выключить музыку');
-    // the first time it swells in slowly; coming back to the page it returns sooner
-    glide(0.72, heard ? 2.5 : 9);
-    heard = true;
+    if (back) fadeTo(1, 1200);
   }
   function stopSong() {
-    if (!audio) return;
-    glide(0, 0.35);
-    clearTimeout(resting);
-    resting = setTimeout(() => {
-      if (playing) return;
-      deck.pause();
-      audio.suspend().catch(() => {});
-    }, 420);
+    if (!deck || deck.paused) return;
+    if (document.hidden) return deck.pause();
+    fadeTo(0, 300, () => playing || deck.pause());
   }
 
   function stop() {
@@ -360,7 +355,7 @@
     bar();
   }
   async function start() {
-    if (!enabled || document.hidden || (playing && audio?.state === 'running')) return;
+    if (!enabled || document.hidden || (playing && (song ? !deck.paused : audio?.state === 'running'))) return;
     unmute();
     if (song) {
       try {
@@ -410,7 +405,7 @@
     document.addEventListener(
       type,
       (event) => {
-        if (event.isTrusted && !music.contains(event.target) && enabled && (!playing || audio?.state !== 'running'))
+        if (event.isTrusted && !music.contains(event.target) && enabled && (!playing || (song ? deck.paused : audio?.state !== 'running')))
           start();
       },
       { passive: true },
