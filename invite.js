@@ -285,8 +285,8 @@
     new URLSearchParams(location.search).get('music') === 'synth'
       ? ''
       : probe.canPlayType('audio/ogg; codecs=opus')
-        ? 'music/hiders.ogg?v=2'
-        : 'music/hiders.mp3?v=2';
+        ? 'music/hiders.ogg?v=3'
+        : 'music/hiders.mp3?v=3';
   let deck = null,
     fading = 0;
   if (song) {
