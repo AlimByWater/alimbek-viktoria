@@ -1180,6 +1180,35 @@ footer .monogram {
   padding: 0;
   scroll-margin-top: 24px;
 }
+#place .day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  text-align: left;
+  margin: 0 auto 19px;
+  font-variant-numeric: lining-nums;
+  color: var(--wine);
+}
+.day .number {
+  font: normal clamp(74px, 20vw, 97px)/0.9 var(--text);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.07em;
+  padding-right: 0.09em;
+}
+#place h2 {
+  margin: 0 0 6px;
+  font: normal clamp(26px, 7vw, 32px)/1 var(--text);
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums;
+}
+#place .weekday,
+#place .sub {
+  font:
+    13px/1.35 Sans,
+    sans-serif;
+  color: var(--mist);
+}
 #until {
   font: inherit;
   margin: 0;
@@ -1194,6 +1223,11 @@ footer .monogram {
   margin: 0;
   letter-spacing: -0.024em;
   font: normal clamp(30px, 8.4vw, 40px)/1.1 var(--text);
+  color: var(--wine);
+}
+/* the line under the restaurant reads like the weekday under the date */
+#place .sub {
+  margin: 6px 0 0;
 }
 #place .links {
   gap: 10px;
@@ -1266,6 +1300,9 @@ footer .monogram {
   #letter .note {
     font-size: 16px;
   }
+  #place .day {
+    margin-bottom: 28px;
+  }
 }
 @media (max-height: 717px) and (max-width: 500px) {
   #letter {
@@ -1281,8 +1318,17 @@ footer .monogram {
   #letter .sampler {
     margin-block: 17px;
   }
+  #place .day {
+    margin-bottom: 13px;
+  }
 }
 @media (max-width: 355px) {
+  #place .weekday {
+    font-size: 12px;
+  }
+  #place .day {
+    gap: 10px;
+  }
   #place .links a {
     padding: 10px 14px;
   }
@@ -2210,6 +2256,11 @@ html[data-sealed].unsealing {
   font-size: 20px !important;
   line-height: 1.5;
 }
+#place .weekday,
+#place .weekday span,
+#place .sub {
+  font-size: 17px !important;
+}
 #place .links a {
   font-size: 17px !important;
   min-height: 50px;
@@ -2313,28 +2364,13 @@ html[data-scene='porcelain'] #letter::before {
 html[data-scene='porcelain'] #rsvp {
   background: radial-gradient(ellipse 140% 70% at 50% 0%, #46679d 0%, #26416c 46%, #152645 100%);
 }
-/* The date and the place read the same way: a serif line with a small capital label under it,
-   the countdown between them and the two buttons below. One rhythm for the whole block. */
-#place .lead {
-  margin: 8px 0 0;
-  font:
-    500 14px/1.4 Sans,
-    Arial,
-    sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--mist);
-}
-#place .countdown {
-  margin: 24px auto 32px;
-}
 /* The way there and the calendar side by side, the same size, as wide as the countdown */
 #place .go {
   display: flex;
   justify-content: center;
   gap: 10px;
   max-width: 372px;
-  margin: 24px auto 0;
+  margin: 22px auto 0;
 }
 #place .go > * {
   flex: 1 1 0;
@@ -2356,6 +2392,7 @@ html[data-scene='porcelain'] #rsvp {
 /* Countdown to the wedding: one linen band with a stitched rim, the four numbers parted by
    running stitches. A new number drops in like a fresh stitch. */
 #place .countdown {
+  margin: 4px auto 32px;
   max-width: 372px;
 }
 #place .countdown .cells {
@@ -2400,9 +2437,9 @@ html[data-scene='porcelain'] #rsvp {
 #place .countdown span {
   display: block;
   margin-top: 6px;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font:
+    14px/1.2 Sans,
+    sans-serif;
   color: var(--mist);
 }
 /* running stitches between the numbers, with a cross at the middle */
