@@ -41,7 +41,7 @@
     const x0 = Math.max(13, Math.min(...wide, W) - 46);
     top = 34;
     bottom = H - 46;
-    const knots = ['#guest', '#place .day', '#place .countdown:not([hidden]) .lead', '#place h3']
+    const knots = ['#guest', '#place .when', '#place .countdown:not([hidden])', '#place h3:not(.when)']
       .map((s) => section.querySelector(s))
       .filter((el) => el?.offsetHeight)
       .map((el) => {
