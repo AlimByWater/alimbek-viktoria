@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#bcd3ee">
+  <meta name="description" content="Алимбек и Виктория приглашают вас на свадьбу 17 января 2027 года во Владикавказе, в ресторан «Торне».">
+  <title>Алимбек и Виктория · 17 января 2027</title>
+  <link rel="icon" href="heart.svg">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="hoop.css">
+  <script defer src="feedback.js"></script>
+  <script defer src="stitch.js"></script>
+  <script defer src="invite.js"></script>
+  <script defer src="chooser.js"></script>
+  <script defer src="hoop.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cap-a" overflow="visible"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">    <path stroke-width="4.2" d="M-1 -42 C-11 -18 0 1 17 -4 C47 -13 93 -74 151 -155"/>    <path stroke-width="4" d="M92 -4 C102 9 127 3 149 -25"/>    <path stroke-width="3.6" d="M48 -64 C30 -66 22 -78 36 -84 C50 -88 56 -74 48 -64 C84 -82 132 -86 172 -70"/>  </g>  <path fill="currentColor" d="M150 -155 C143 -112 113 -48 85 -10 C81 -2 90 5 99 -1 C127 -44 155 -106 161 -146 C162 -155 155 -160 150 -155 Z"/></symbol></svg>
+<header class="bar">
+  <a class="mono" href="#start" aria-label="В начало"><span>А</span><i>♥</i><span>В</span></a>
+  <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button id="music" type="button" aria-pressed="true" aria-label="Выключить музыку"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Музыка</span></button>
+</header>
+<main class="track">
+  <section class="page sky" id="start" aria-label="Приглашение">
+    <div class="inner">
+      <p class="kicker">Свадебное приглашение</p>
+      <div class="ring"><canvas class="monogram fluid" aria-hidden="true"></canvas></div>
+      <h1>Алимбек <em>и</em> Виктория</h1>
+      <p class="when">17 января 2027 · Владикавказ</p>
+    </div>
+  </section>
+  <section class="page linen" id="words" aria-label="Письмо">
+    <img class="corner top" src="flora/garland.webp" alt="" aria-hidden="true">
+    <img class="corner bottom" src="flora/hyd-left.webp" alt="" aria-hidden="true">
+    <div class="inner">
+      <canvas class="sprig fluid" aria-hidden="true"></canvas>
+      <h2 id="guest">Дорогие наши!</h2>
+      <p class="note">Приглашаем вас на нашу свадьбу!<br>Будем счастливы видеть вас рядом.</p>
+      <p class="sign"><span class="cap-a"><span class="ch">А</span><svg viewBox="0 -180 143 230" aria-hidden="true"><use href="#cap-a"/></svg></span>лимбек и Виктория</p>
+    </div>
+  </section>
+  <section class="page blush" id="day" aria-label="Дата">
+    <div class="inner">
+      <p class="kicker">Воскресенье</p>
+      <h2 class="date" aria-label="17 января 2027 года"><canvas class="seventeen fluid" aria-hidden="true"></canvas><span aria-hidden="true">января 2027</span></h2>
+      <p id="until"></p>
+      <div class="countdown" id="countdown" hidden>
+        <p class="lead">До свадьбы осталось</p>
+        <div class="cells" role="timer" aria-live="off">
+          <div class="cell"><b data-unit="d">00</b><span>дней</span></div>
+          <div class="cell"><b data-unit="h">00</b><span>часов</span></div>
+          <div class="cell"><b data-unit="m">00</b><span>минут</span></div>
+          <div class="cell"><b data-unit="s">00</b><span>секунд</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="page mist" id="where" aria-label="Место">
+    <div class="inner">
+      <canvas class="bloom fluid" aria-hidden="true"></canvas>
+      <h2>Ресторан «Торне»</h2>
+      <p class="city">Владикавказ</p>
+      <p class="time">Сбор гостей в <b>15:00</b></p>
+      <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://yandex.ru/maps/?text=Ресторан%20Торне%20Владикавказ">Яндекс Карты ↗</a><a target="_blank" rel="noopener noreferrer" href="https://2gis.ru/vladikavkaz/search/Ресторан%20Торне">2ГИС ↗</a></div>
+      <a class="primary calendar" href="wedding.ics" download="wedding.ics"><svg width="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.4" fill="none" aria-hidden="true"><rect x="1" y="3" width="18" height="16" rx="2"/><path d="M5 0v6M15 0v6M1 8h18M10 10v7m-3.5-3.5h7"/></svg>Добавить в календарь</a>
+    </div>
+  </section>
+  <section class="page night" id="rsvp" aria-label="Ответ">
+    <div class="inner">
+      <canvas class="heart fluid" aria-hidden="true"></canvas>
+      <h2>Будете с нами?</h2>
+    <form id="reply" method="post" action="/api/reply">
+      <label>Ваше имя и фамилия<input required name="guest" autocomplete="name" maxlength="90" pattern=".*\S.*"></label>
+      <fieldset><legend>Сможете прийти?</legend>
+        <label><input type="radio" name="going" required value="yes" checked><span>Да, с радостью</span></label>
+        <label><input type="radio" name="going" value="no"><span>Не смогу</span></label>
+      </fieldset>
+      <div id="extra">
+        <label class="check"><input type="checkbox" name="plus">Приду с парой (+1)</label>
+        <label hidden id="partner">Имя гостя<input name="partner" maxlength="90" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" name="remind">Напомните мне перед свадьбой</label>
+        <div hidden id="contact">
+          <label>Номер телефона для SMS<input name="contact" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 900 123-45-67"></label>
+          <small>Незадолго до свадьбы придёт короткое SMS с временем и адресом. Номер нужен только для этого.</small>
+        </div>
+      </div>
+      <label>Пожелания <small>по желанию</small><textarea name="note" rows="2" maxlength="500"></textarea></label>
+      <button class="primary" type="submit">Подготовить ответ</button>
+    </form>
+    <p id="status" role="status"></p>
+    <div hidden id="manual">
+      <p>Выберите чат с нами и отправьте сообщение.</p>
+      <blockquote></blockquote>
+      <div class="links"><a id="tg" target="_blank" rel="noreferrer">Telegram ↗</a><a id="wa" target="_blank" rel="noreferrer">WhatsApp ↗</a><button type="button" id="copy">Скопировать</button></div>
+    </div>
+    <button type="button" id="edit" hidden>Изменить ответ</button>
+      <p class="farewell">17 · 01 · 2027</p>
+    </div>
+  </section>
+</main>
+<nav class="steps" aria-label="Страницы приглашения">
+  <button class="back" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="next" type="button"><span>Открыть приглашение</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+</body>
+</html>
