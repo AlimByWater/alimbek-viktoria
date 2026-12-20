@@ -236,7 +236,9 @@
       c.restore();
     }
   }
-  function sparkle(x, y, size, alpha, tint = '255,240,210') {
+  // The curtain's trim and lettering are pale blue like the hydrangeas; ?curtain=gold keeps the old gold.
+  const gilt = document.documentElement.classList.contains('gold-curtain');
+  function sparkle(x, y, size, alpha, tint = gilt ? '255,240,210' : '220,232,255') {
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.translate(x, y);
@@ -419,8 +421,8 @@
     }
     return list;
   }
-  const GOLD = 'rgba(222,184,124,0.82)',
-    GOLD_HI = 'rgba(255,236,196,0.55)';
+  const GOLD = gilt ? 'rgba(222,184,124,0.82)' : 'rgba(158,188,238,0.85)',
+    GOLD_HI = gilt ? 'rgba(255,236,196,0.55)' : 'rgba(226,236,255,0.6)';
   function drawSky(time, part) {
     const fade = 1 - ease(part / 0.45);
     if (fade <= 0) return;
@@ -461,9 +463,9 @@
         const tw = still ? 1 : 0.8 + 0.2 * Math.sin(time * (1.3 + i * 0.37) + i * 2.1);
         const r = (1.1 + m * 0.75) * pop;
         const knot = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
-        knot.addColorStop(0, '#fff6dc');
-        knot.addColorStop(0.45, '#e9c88e');
-        knot.addColorStop(1, '#8a6534');
+        knot.addColorStop(0, gilt ? '#fff6dc' : '#f4f8ff');
+        knot.addColorStop(0.45, gilt ? '#e9c88e' : '#a9c3ee');
+        knot.addColorStop(1, gilt ? '#8a6534' : '#46618f');
         c.fillStyle = knot;
         c.beginPath();
         c.arc(x, y, r, 0, tau);
@@ -572,7 +574,7 @@
     g.scale(ratio, ratio);
     g.font = font;
     const base = size * 1.1;
-    const fill = '#f6e6cf';
+    const fill = gilt ? '#f6e6cf' : '#dfe9fb';
     // a soft shadow lifts the letters off the curtain
     for (const pass of [0, 1]) {
       g.save();
@@ -613,9 +615,10 @@
       if (sweep < 1) {
         const x = -name.w * 0.3 + sweep * name.w * 1.6;
         const band = ink.createLinearGradient(x - 40, 0, x + 40, 0);
-        band.addColorStop(0, 'rgba(255,248,220,0)');
-        band.addColorStop(0.5, 'rgba(255,250,236,0.4)');
-        band.addColorStop(1, 'rgba(255,248,220,0)');
+        const sheen = gilt ? '255,250,236' : '244,248,255';
+        band.addColorStop(0, `rgba(${sheen},0)`);
+        band.addColorStop(0.5, `rgba(${sheen},0.4)`);
+        band.addColorStop(1, `rgba(${sheen},0)`);
         ink.globalCompositeOperation = 'source-atop';
         ink.fillStyle = band;
         ink.fillRect(0, 0, name.w, name.h);
@@ -637,7 +640,7 @@
       ink.moveTo(edge, y);
       ink.lineTo(edge + len * 0.6, y - len);
       ink.stroke();
-      ink.strokeStyle = 'rgba(232,196,136,0.9)';
+      ink.strokeStyle = gilt ? 'rgba(232,196,136,0.9)' : 'rgba(168,196,240,0.9)';
       ink.lineWidth = 1;
       ink.beginPath();
       ink.moveTo(edge + len * 0.55, y - len * 0.92);
@@ -647,8 +650,9 @@
       ink.save();
       ink.globalCompositeOperation = 'lighter';
       const glow = ink.createRadialGradient(edge, y, 0, edge, y, 9);
-      glow.addColorStop(0, 'rgba(255,230,170,0.8)');
-      glow.addColorStop(1, 'rgba(255,230,170,0)');
+      const halo = gilt ? '255,230,170' : '205,224,255';
+      glow.addColorStop(0, `rgba(${halo},0.8)`);
+      glow.addColorStop(1, `rgba(${halo},0)`);
       ink.fillStyle = glow;
       ink.fillRect(edge - 9, y - 9, 18, 18);
       ink.restore();

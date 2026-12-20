@@ -14,6 +14,8 @@ if (!location.hash) {
   document.querySelector('meta[name=theme-color]').content = '#4b0b17';
   // ?bars=plain shows the curtain without the valance, to compare
   if (new URLSearchParams(location.search).get('bars') === 'plain') document.documentElement.classList.add('plain-bars');
+  // ?curtain=gold brings back the warm gold lettering and trim on the curtain, to compare
+  if (new URLSearchParams(location.search).get('curtain') === 'gold') document.documentElement.classList.add('gold-curtain');
 }</script>
   <link rel="preload" href="fonts/cormorant-garamond-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>

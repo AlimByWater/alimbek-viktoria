@@ -389,7 +389,10 @@
     // name the track when it first sounds, so the two can be told apart
     if (!named) {
       named = true;
-      tell(TRACKS[pick].name);
+      // under the curtain the button is hidden, so the name waits until the curtain has parted
+      if (document.documentElement.hasAttribute('data-sealed'))
+        document.addEventListener('opened', () => setTimeout(() => tell(TRACKS[pick].name), 400), { once: true });
+      else tell(TRACKS[pick].name);
     }
     if (back) fadeTo(1, 1200);
   }

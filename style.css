@@ -3335,3 +3335,69 @@ html .opening.ready .seal > .quiet {
 .plain-bars .opening .valance {
   opacity: 0;
 }
+
+
+/* The curtain in two colours only, wine and the pale blue of the hydrangeas: no gold trim or warm
+   lettering. ?curtain=gold (the gold-curtain class) keeps the earlier warm look. */
+html:not(.gold-curtain) .opening .seal {
+  color: #e4edfc;
+}
+html:not(.gold-curtain) .opening .eyebrow {
+  color: #a9c2ea;
+}
+html:not(.gold-curtain) .opening h2 em {
+  color: #9fbbec;
+}
+html:not(.gold-curtain) .opening .welcome {
+  color: #d3e1f8;
+}
+html:not(.gold-curtain) .opening .quiet {
+  color: #b7c9e6;
+}
+html:not(.gold-curtain) .opening .quiet.small {
+  color: #93a8cb;
+}
+html:not(.gold-curtain) .opening .open {
+  background: linear-gradient(180deg, #f2f7ff, #d3e1f6);
+  color: #5e1020;
+  box-shadow:
+    0 0 0 1px #fff6,
+    0 10px 34px #000a,
+    0 0 46px #8fb2ff44;
+  animation-name: beckon-blue;
+}
+html:not(.gold-curtain) .opening .open:focus-visible {
+  outline-color: #b9d0f5;
+}
+@keyframes beckon-blue {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px #fff6,
+      0 10px 34px #000a,
+      0 0 30px #8fb2ff2e;
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px #fff9,
+      0 10px 34px #000a,
+      0 0 64px #9dbcff70;
+  }
+}
+html:not(.gold-curtain) .opening:after {
+  background:
+    radial-gradient(ellipse 60% 38% at 50% -6%, #a9c4ff26, transparent 70%),
+    radial-gradient(ellipse 95% 80% at 50% 50%, transparent 45%, #0a0306c4 100%);
+}
+html:not(.gold-curtain) .opening .candle {
+  background:
+    radial-gradient(circle 32vmax at var(--x, 50%) var(--y, 40%), #8fb0ff1f, #7f9fff0d 45%, transparent 70%),
+    radial-gradient(circle 9vmax at var(--x, 50%) var(--y, 40%), #c4d6ff1c, transparent 70%);
+}
+html:not(.gold-curtain) .opening .valance.top {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M3.5 1.5l5 5M8.5 1.5l-5 5' stroke='%2398b4e2' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") 0 11px / 12px 8px repeat-x,
+    linear-gradient(#8eaad888, #8eaad888) 0 21px / 100% 1px no-repeat,
+    radial-gradient(circle at 50% 0, #561020 5.5px, transparent 6px) 0 23px / 13px 7px repeat-x,
+    linear-gradient(#4b0b17, #561020) 0 0 / 100% 23px no-repeat;
+}
