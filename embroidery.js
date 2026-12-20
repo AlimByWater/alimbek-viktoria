@@ -123,10 +123,8 @@
       task.draw(done ? task.duration : task.elapsed, done);
       if (done) {
         active.delete(node);
-        if (node.dataset.art !== 'poppy') {
-          observer.unobserve(node);
-          visible.delete(node);
-        }
+        observer.unobserve(node);
+        visible.delete(node);
         if (!active.size)
           for (const id of ['reed', 'swans', 'fruit', 'eclipse', 'ridge', 'bird']) patterns.delete(id);
       } else wake();
@@ -550,7 +548,6 @@
   async function embroider(node) {
     if (active.has(node)) return;
     const key = node.dataset.art;
-    if (key === 'poppy') return sewPoppy(node);
     if (!patterns.has(key)) patterns.set(key, prepare(key));
     const chart = await patterns.get(key);
     const { w, h, stitches, atlas, scale } = chart;
@@ -634,227 +631,6 @@
       }
     });
   }
-  // Satin stitches radiate from each petal's throat. The needle and the thread
-  // sample the same ordered punctures, independently of the refresh rate.
-  function sewPoppy(node) {
-    const W = 300,
-      H = 264,
-      dpr = Math.max(2, Math.min(3, devicePixelRatio));
-    node.width = W * dpr;
-    node.height = H * dpr;
-    const c = node.getContext('2d');
-    c.scale(dpr, dpr);
-    const tool = reduced.matches ? null : needle(node, W, H);
-    const plan = [];
-    let clock = 350;
-    const red = '#ba2035',
-      green = '#496b43',
-      gold = '#ce8e30';
-    const guide = document.createElement('canvas');
-    guide.width = node.width;
-    guide.height = node.height;
-    guide.className = 'outline';
-    node.before(guide);
-    const ink = guide.getContext('2d');
-    ink.scale(dpr, dpr);
-    ink.setLineDash([2.6, 3.8]);
-    ink.lineWidth = 1.1;
-    ink.lineCap = 'round';
-    function line(ctx, points, color, width) {
-      ctx.beginPath();
-      ctx.moveTo(...points[0]);
-      for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-    function batch(rows, color, speed, pause) {
-      clock += pause;
-      for (const row of rows) {
-        plan.push({ ...row, color, at: clock });
-        clock += speed;
-      }
-    }
-    const stalk = [];
-    for (let i = 0; i <= 26; i++) {
-      const u = i / 26;
-      stalk.push([106 + 59 * u - 24 * Math.sin(u * Math.PI), 254 - 152 * u]);
-    }
-    line(ink, stalk, green, 1);
-    batch(
-      stalk.slice(1).map((tip, i) => ({
-        tip,
-        draw() {
-          line(c, [stalk[i], tip], '#304535', 4);
-          line(
-            c,
-            [
-              [stalk[i][0] - 1, stalk[i][1]],
-              [tip[0] - 1, tip[1]],
-            ],
-            '#9da367',
-            1.2,
-          );
-        },
-      })),
-      green,
-      36,
-      100,
-    );
-    function blade(x, y, angle, length, breadth, isPetal, count, shade) {
-      const dx = Math.cos(angle),
-        dy = Math.sin(angle);
-      const point = (u, v) => [x + dx * u - dy * v, y + dy * u + dx * v];
-      const list = [],
-        edge = [];
-      for (let i = 0; i <= count; i++) {
-        const f = i / count,
-          s = f * 2 - 1;
-        const rad = Math.pow(Math.max(0.00001, Math.sin(f * Math.PI)), 0.58);
-        let start, end;
-        if (isPetal) {
-          const tipLength =
-            length *
-            (1 -
-              0.38 * Math.pow(Math.abs(s), 2.6) +
-              0.02 * Math.sin(f * 13 + angle) +
-              0.024 * Math.cos(21 * f) +
-              0.029 * Math.sin(i * 2.7) +
-              0.018 * Math.cos(31 * f));
-          start = point(3 + random() * 5, s * 6);
-          end = point(tipLength, breadth * s * (1 - 0.19 * Math.abs(s) ** 4));
-        } else {
-          start = point(f * length, Math.sin(f * Math.PI) * 6);
-          end = point(f * length + rad * 12, rad * breadth + Math.sin(f * Math.PI) * 6);
-        }
-        edge.push(end);
-        const sheen = 0.65 + random() * 0.45;
-        const tip = end;
-        list.push({
-          tip,
-          draw() {
-            const g = c.createLinearGradient(...start, ...end);
-            if (isPetal) {
-              g.addColorStop(0, '#47162c');
-              g.addColorStop(0.24, '#7b102b');
-              g.addColorStop(0.51 + 0.14 * Math.sin(6 * f + angle), shade);
-              g.addColorStop(0.88, Math.abs(s) > 0.78 ? '#99102d' : '#ed3542');
-              g.addColorStop(1, '#ff7461');
-            } else {
-              g.addColorStop(0, '#2c4735');
-              g.addColorStop(0.55, breadth < 0 ? '#687c41' : '#46613e');
-              g.addColorStop(1, '#96a266');
-            }
-            c.globalAlpha = 1;
-            line(c, [start, end], g, isPetal ? 4.8 : 3.85);
-            c.globalAlpha = 0.35 * (1.17 - sheen) * 3;
-            line(c, [start, end], isPetal ? '#5c0c2a' : '#17351e', 1.15);
-            c.globalAlpha = 0.17 + random() * 0.23;
-            line(
-              c,
-              [
-                [start[0] - dy * 0.7, start[1] + dx * 0.7],
-                [end[0] - dy * 0.7, end[1] + dx * 0.7],
-              ],
-              isPetal ? '#ffb598' : '#f0ebae',
-              0.65,
-            );
-            c.globalAlpha = 1;
-          },
-        });
-      }
-      line(ink, [[x, y], ...edge, isPetal ? [x, y] : point(length, 0)], isPetal ? red : green, 1);
-      batch(list, isPetal ? red : green, isPetal ? 42 : 25, isPetal ? 280 : 170);
-    }
-    for (const [x, y, a, l, b] of [
-      [105, 232, -2.46, 92, 16],
-      [101, 214, -0.25, 122, 20],
-    ]) {
-      blade(x, y, a, l, b, false, 32);
-      blade(x, y, a, l, -b, false, 32);
-    }
-    const cx = 165,
-      cy = 102;
-    for (const [a, l, w, shade] of [
-      [-1.66, 88, 49, '#b51331'],
-      [-0.37, 90, 45, '#d32139'],
-      [0.82, 78, 43, '#a81235'],
-      [2.05, 76, 45, '#d22238'],
-      [3.43, 91, 46, '#c31931'],
-    ]) {
-      blade(cx, cy, a, l, w, true, 46, shade);
-    }
-    const heart = [];
-    for (let i = 0; i < 42; i++) {
-      const t = (i / 42) * tau;
-      const r = 19 + Math.sin(5 * t) * 3 + 2 * random();
-      const tip = [cx + Math.cos(t) * r, cy + Math.sin(t) * r * 0.9];
-      heart.push({
-        tip,
-        draw() {
-          line(c, [[cx, cy], tip], '#411525', 1.7);
-          c.beginPath();
-          c.arc(...tip, 1.4 + random(), 0, tau);
-          c.fillStyle = i % 3 ? '#392037' : '#edaa45';
-          c.fill();
-          c.beginPath();
-          c.arc(tip[0] - 0.4, tip[1] - 0.7, 0.7, 0, tau);
-          c.fillStyle = '#ffdc8a';
-          c.fill();
-        },
-      });
-    }
-    for (let i = 0; i < 38; i++) {
-      const t = i * 0.55,
-        r = Math.sqrt(38 - i) * 1.87;
-      const tip = [cx + r * Math.cos(t), cy + r * Math.sin(t)];
-      heart.push({
-        tip,
-        draw() {
-          c.beginPath();
-          c.arc(...tip, 2.4, 0, tau);
-          c.fillStyle = '#875122';
-          c.fill();
-          c.beginPath();
-          c.arc(tip[0] - 0.4, tip[1] - 0.6, 1.65, 0, tau);
-          c.fillStyle = i % 3 ? '#f2bd52' : '#ffe19b';
-          c.fill();
-        },
-      });
-    }
-    batch(heart, gold, 23, 260);
-    let next = 0;
-    c.lineCap = 'round';
-    animate(node, clock + 650, (ms, done) => {
-      while (next < plan.length && plan[next].at <= ms) plan[next++].draw();
-      if (done) {
-        tool?.remove();
-        guide.remove();
-        return;
-      }
-      const prev = plan[next - 1] || { tip: [11, 247], at: 0 };
-      const current = plan[next] || { tip: [cx - 67, cy - 73], at: clock + 650, color: gold };
-      const f = clamp((ms - prev.at) / (current.at - prev.at));
-      const travel = current.at - prev.at > 120;
-      const u = travel ? ease(f) : f;
-      const pre = plan[next - 2] || prev,
-        post = plan[next + 1] || current;
-      const smooth = (k) =>
-        cubic(
-          prev.at - pre.at > 110 ? prev.tip[k] : pre.tip[k],
-          prev.tip[k],
-          current.tip[k],
-          post.at - current.at > 110 ? current.tip[k] : post.tip[k],
-          u,
-        );
-      const x = travel ? mix(prev.tip[0], current.tip[0], u) : smooth(0);
-      const y = travel ? mix(prev.tip[1], current.tip[1], u) - 13 * Math.sin(f * Math.PI) : smooth(1);
-      const alpha = clamp(ms / 350) * clamp((clock + 570 - ms) / 450);
-      guide.style.opacity = 0.56 * clamp((clock - 1700 - ms) / 1300);
-      tool?.paint(x, y, current.color, ms, (ms % 230) / 230, alpha);
-    });
-  }
-
   const started = new WeakSet();
   const observer = new IntersectionObserver(
     (entries) => {
@@ -870,7 +646,6 @@
           continue;
         }
         if (!started.has(node)) {
-          if (node.dataset.art === 'poppy' && intersectionRatio < 0.42 && !reduced.matches) continue;
           started.add(node);
           embroider(node);
         } else if (active.has(node)) {
@@ -920,9 +695,6 @@
     },
     { passive: true },
   );
-  document.querySelector('.poppy').addEventListener('click', () => {
-    if (!reduced.matches) embroider(document.querySelector('.poppy canvas[data-art]'));
-  });
   let lastX = -100,
     lastY = -100,
     lastAt = 0;

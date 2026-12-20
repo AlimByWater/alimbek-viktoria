@@ -1,15 +1,8 @@
-// Cross-stitch and beads on the reply page: a garland grows out of the heart to both sides,
-// a small beaded band sits under the title and thin vines climb along the form. The crosses lay
-// themselves in with no needle: the first leg, then the second, at the pace of a hand that starts
-// slowly, finds its rhythm and slows to finish. Glass beads pop in on a little spring and keep
-// shimmering.
-(() => {
-  const box = document.querySelector('#rsvp .response');
-  const heart = box?.querySelector(':scope > img');
-  const title = box?.querySelector('h2');
-  const form = box?.querySelector('#reply');
-  if (!box || !heart || !title || !form) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Cross-stitch with beads: a small hoop in the letter and the garland, band and vines on the reply
+// page. The crosses lay themselves in with no needle: the first leg, then the second, at the pace of
+// a hand that starts slowly, finds its rhythm and slows to finish. Glass beads pop in on a little
+// spring and keep shimmering.
+const beadwork = (() => {
   const NS = 'http://www.w3.org/2000/svg';
   let uid = 0;
 
@@ -95,6 +88,184 @@
     host.prepend(svg);
     return svg;
   }
+  return { render, C, NS };
+})();
+
+// ---------- the hoop in the letter ----------
+// A small wooden embroidery hoop hangs under the letter's title. In it a pomegranate is sewn open,
+// its seeds are ruby beads, with a crown, two leaves and two forget-me-nots. A tap swings the hoop
+// and sews it all again.
+(() => {
+  const host = document.querySelector('#letter .keepsake');
+  if (!host) return;
+  const { render, C, NS } = beadwork;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = 23;
+
+  function pomegranate() {
+    const steps = [];
+    const cx = 11,
+      cy = 12.6,
+      R = 7.9;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const dx = x - cx,
+          dy = y - cy;
+        const r = Math.hypot(dx, dy);
+        if (r > R) continue;
+        const turn = (Math.atan2(dx, -dy) / (2 * Math.PI) + 1) % 1;
+        // the fruit is split open in front: pale pith round a cluster of seeds
+        const open = (dx / 4.7) ** 2 + ((dy - 1) / 3.9) ** 2;
+        if (open <= 1) {
+          if (open > 0.6) steps.push({ x, y, color: '#f6d6c6', at: 60 + turn * 10 });
+          else {
+            steps.push({ x, y, color: '#5e1022', at: 70 + turn * 6 + open * 6 });
+            if ((x + y) % 2 === 0)
+              steps.push({ bead: true, x, y, kind: 'ruby', size: 0.62, flare: (x * 7 + y * 3) % 11 === 0, at: 84 + open * 16 + turn * 3 });
+          }
+          continue;
+        }
+        const color =
+          r > R - 1.05
+            ? '#8e2236'
+            : dx + dy < -8.4 && r > 4
+              ? '#f29aa3'
+              : dx + dy < -6.2 && r > 4
+                ? '#e46a76'
+                : dx * 0.6 + dy > 5
+                  ? '#a52c40'
+                  : '#c63c4e';
+        // the outline first, round the rim, then the fill inwards, the way a hand fills a shape
+        steps.push({ x, y, color, at: 8 + turn * 34 + (R - r) * 4 });
+      }
+    // the crown, flaring into five points
+    const crown = [
+      [10, 5, '#8e2236'],
+      [11, 5, '#8e2236'],
+      [12, 5, '#8e2236'],
+      [10, 4, '#9a2a3d'],
+      [11, 4, '#9a2a3d'],
+      [12, 4, '#9a2a3d'],
+      [9, 3, '#b23a4c'],
+      [10, 3, '#b23a4c'],
+      [11, 3, '#b23a4c'],
+      [12, 3, '#b23a4c'],
+      [13, 3, '#b23a4c'],
+      [9, 2, '#c84a5a'],
+      [11, 2, '#c84a5a'],
+      [13, 2, '#c84a5a'],
+      [8, 1, '#d9707c'],
+      [11, 1, '#d9707c'],
+      [14, 1, '#d9707c'],
+    ];
+    for (const [x, y, color] of crown) steps.push({ x, y, color, at: 6 - y });
+    // two leaves from under the crown
+    const leaf = [
+      [8, 5, C.leafDark],
+      [7, 5, C.leaf],
+      [7, 4, C.leaf],
+      [6, 4, C.leaf],
+      [6, 3, C.leafLight],
+      [5, 4, C.leafLight],
+      [5, 3, C.leafLight],
+      [4, 2, C.leafLight],
+    ];
+    leaf.forEach(([x, y, color], i) => {
+      steps.push({ x, y, color, at: 5 + i * 0.9 });
+      steps.push({ x: N - 1 - x, y, color, at: 5.4 + i * 0.9 });
+    });
+    // forget-me-nots at the foot of the fruit
+    for (const [x, side] of [
+      [4, -1],
+      [18, 1],
+    ]) {
+      const y = 19;
+      steps.push({ x: x - side, y: y - 1, color: C.leaf, at: 50 });
+      steps.push({ x: x - side, y: y + 1, color: C.leafDark, at: 50.5 });
+      for (const [dx, dy] of [
+        [0, -1],
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+      ])
+        steps.push({ x: x + dx, y: y + dy, color: C.blue, at: 51 + dx + dy * 0.5 });
+      steps.push({ x, y, color: C.blueLight, at: 53 });
+      steps.push({ bead: true, x, y, kind: 'pearl', size: 0.5, flare: true, at: 56 });
+    }
+    // a drop of dew on each leaf
+    steps.push({ bead: true, x: 5, y: 3, kind: 'glass', size: 0.36, flare: false, at: 30 });
+    steps.push({ bead: true, x: 17, y: 3, kind: 'glass', size: 0.36, flare: true, at: 31 });
+    return steps;
+  }
+
+  // the hoop itself: linen at the back, the stitches, the wooden rings and brass clamp in front
+  host.innerHTML =
+    '<span class="swing">' +
+    '<svg class="back" viewBox="0 0 200 214" aria-hidden="true"><defs>' +
+    '<pattern id="weave" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#f6efe3"/><path d="M0 .5h3M.5 0v3" stroke="#e6dac6" stroke-width=".6"/></pattern>' +
+    '<radialGradient id="cloth-shade" r=".5"><stop offset=".72" stop-color="#5a3a2a" stop-opacity="0"/><stop offset="1" stop-color="#5a3a2a" stop-opacity=".2"/></radialGradient>' +
+    '</defs><circle cx="100" cy="114" r="86" fill="url(#weave)"/><circle cx="100" cy="114" r="86" fill="url(#cloth-shade)"/></svg>' +
+    '<span class="beadwork"></span>' +
+    '<svg class="front" viewBox="0 0 200 214" aria-hidden="true"><defs>' +
+    '<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc28a"/><stop offset=".45" stop-color="#c38b52"/><stop offset=".7" stop-color="#d9a76a"/><stop offset="1" stop-color="#9c6536"/></linearGradient>' +
+    '<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".5" stop-color="#c9a253"/><stop offset="1" stop-color="#8d6a2c"/></linearGradient>' +
+    '</defs>' +
+    '<circle cx="100" cy="114" r="90" fill="none" stroke="url(#wood)" stroke-width="10"/>' +
+    '<circle cx="100" cy="114" r="85.4" fill="none" stroke="#7d4b24" stroke-opacity=".45" stroke-width="1.1"/>' +
+    '<circle cx="100" cy="114" r="94.6" fill="none" stroke="#6e3f1c" stroke-opacity=".35" stroke-width=".8"/>' +
+    '<path d="M38 52a88 88 0 0 1 40-22" fill="none" stroke="#fff6e4" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<rect x="86" y="16" width="28" height="15" rx="3" fill="url(#brass)"/>' +
+    '<path d="M86 21h28M86 26h28" stroke="#7a5a22" stroke-opacity=".45" stroke-width=".8"/>' +
+    '<rect x="96" y="5" width="8" height="12" rx="2" fill="url(#brass)"/>' +
+    '<circle cx="100" cy="6" r="6" fill="url(#brass)"/><path d="M96.5 6h7" stroke="#6e5220" stroke-width="1.2" stroke-linecap="round"/>' +
+    '</svg></span>';
+  const swing = host.querySelector('.swing');
+  const piece = host.querySelector('.beadwork');
+  render(piece, pomegranate(), N, N, 6.6, 5.6);
+
+  function sway(strength) {
+    if (reduced.matches) return;
+    swing.animate(
+      [0, -5, 3.6, -2.2, 1.2, -0.5, 0].map((k) => ({ rotate: k * strength + 'deg' })),
+      { duration: 1900, easing: 'cubic-bezier(.3,.6,.4,1)' },
+    );
+  }
+  function sew() {
+    piece.classList.add('still');
+    piece.classList.remove('sewn');
+    void piece.offsetWidth;
+    piece.classList.remove('still');
+    piece.classList.add('sewn');
+  }
+  if (reduced.matches) piece.classList.add('still', 'sewn');
+  else
+    new IntersectionObserver(
+      (entries, io) => {
+        if (!entries.some((e) => e.intersectionRatio >= 0.5)) return;
+        io.disconnect();
+        sway(0.6);
+        setTimeout(sew, 350);
+      },
+      { threshold: [0, 0.5] },
+    ).observe(host);
+  host.addEventListener('click', () => {
+    sway(1);
+    document.dispatchEvent(new Event('sewn'));
+    if (!reduced.matches) setTimeout(sew, 250);
+  });
+})();
+
+// ---------- the reply page ----------
+// A garland grows out of the heart to both sides, a small beaded band sits under the title and
+// thin vines climb along the form.
+(() => {
+  const box = document.querySelector('#rsvp .response');
+  const heart = box?.querySelector(':scope > img');
+  const title = box?.querySelector('h2');
+  const form = box?.querySelector('#reply');
+  if (!box || !heart || !title || !form) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const { render, C } = beadwork;
 
   // ---------- the garland around the heart ----------
   function garland(cols, rows, heartCols) {
