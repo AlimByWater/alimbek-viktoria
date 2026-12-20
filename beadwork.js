@@ -255,6 +255,62 @@ const beadwork = (() => {
   });
 })();
 
+// ---------- the date ----------
+// The big «17» next to «января 2027» is sewn in wine cross-stitch, darker toward the bottom like a
+// thread pulled tighter, with a few pearl beads on its serifs. It sews itself when it comes into view
+// and again on a tap.
+(() => {
+  const host = document.querySelector('#place .day .number');
+  if (!host) return;
+  const { render } = beadwork;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const one = ['..##..', '.###..', '#.##..', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '######'];
+  const seven = ['#######', '#....##', '.....##', '....##.', '....##.', '...##..', '...##..', '..##...', '..##...', '.##....', '.##....'];
+  const tones = ['#a1324f', '#9a2b47', '#932640', '#8c223b', '#862037', '#801d34', '#7a1b31', '#75192f', '#70172c', '#6c162a', '#68142a'];
+  const steps = [];
+  const digit = (rows, left, start) =>
+    rows.forEach((row, y) =>
+      [...row].forEach((c, x) => {
+        if (c === '#') steps.push({ x: left + x, y, color: tones[y], at: start + y * 2 + x * 0.3 });
+      }),
+    );
+  digit(one, 0, 0);
+  digit(seven, 7, 26);
+  // light pearls on the serifs: the flag and foot of the 1, the corner and tail of the 7
+  for (const [x, y, at, flare] of [
+    [0, 2, 54, false],
+    [0, 10, 55, false],
+    [5, 10, 56, true],
+    [7, 0, 57, false],
+    [8, 10, 58, true],
+  ])
+    steps.push({ bead: true, x, y, kind: 'pearl', size: 0.42, flare, at });
+  host.textContent = '';
+  const piece = document.createElement('span');
+  piece.className = 'beadwork digits';
+  host.append(piece);
+  render(piece, steps, 14, 11, 6, 2.6);
+  function sew() {
+    piece.classList.add('still');
+    piece.classList.remove('sewn');
+    void piece.offsetWidth;
+    piece.classList.remove('still');
+    piece.classList.add('sewn');
+  }
+  if (reduced.matches) piece.classList.add('still', 'sewn');
+  else {
+    new IntersectionObserver(
+      (entries, io) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        setTimeout(sew, 200);
+      },
+      { threshold: [0, 0.6] },
+    ).observe(host);
+    host.addEventListener('click', sew);
+  }
+})();
+
 // ---------- the reply page ----------
 // A garland grows out of the heart to both sides, a small beaded band sits under the title and
 // thin vines climb along the form.

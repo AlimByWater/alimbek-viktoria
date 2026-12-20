@@ -2902,3 +2902,19 @@ html .opening .valance.top {
     font-size: 12px;
   }
 }
+
+/* The big 17 in cross-stitch: the svg is sized by the number's font size, so the old clamp and
+   media rules keep working. */
+.day .number .digits {
+  display: block;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.day .number .digits svg {
+  width: auto;
+  height: 0.86em;
+}
+.day .number .digits .crosses {
+  stroke-width: 2.3px;
+  filter: drop-shadow(0 0.8px 0.5px #4a1d1a66);
+}
