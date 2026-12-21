@@ -479,9 +479,6 @@ small {
   line-height: 1.55;
   color: #c3bdb5;
 }
-label small {
-  float: right;
-}
 form .primary {
   margin: 6px 0 0;
 }
@@ -2917,4 +2914,10 @@ html .opening .valance.top {
 .day .number .digits .crosses {
   stroke-width: 2.3px;
   filter: drop-shadow(0 0.8px 0.5px #4a1d1a66);
+}
+
+/* hints inside the reply fields: the form's own light ink, softened, instead of browser gray */
+#reply ::placeholder {
+  color: color-mix(in srgb, currentColor 52%, transparent);
+  opacity: 1;
 }
